@@ -26,6 +26,9 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 #define VAR_SCORING_PRECISION 1	// 1 =  float, 2 = double
 #define VAR_COMPUTE_PRECISION 1	// 1 =  float, 2 = double
 
+// 12-01-18 Marmitt: Add experimental magnetic field support
+#define VAR_MAGNETIC_FIELD 1 // 0 = off, 1 = on
+
 #define INTERP_BIN 1.0 // MeV
 #define PSTAR_BIN 0.5 // MeV
 
@@ -81,10 +84,10 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 #if VAR_COMPUTE_PRECISION==1
   #define VAR_COMPUTE float
-  #define VLENGTH 16
+  #define VLENGTH 1  // Marmitt 26/04/18: Changed from 16 to 1
 #else
   #define VAR_COMPUTE double
-  #define VLENGTH 8
+  #define VLENGTH 1  // Marmitt 26/04/18: Changed from 8 to 1
 #endif
 
 #define vALL 0:VLENGTH
