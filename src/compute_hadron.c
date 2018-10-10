@@ -172,9 +172,10 @@ void hadron_step(Hadron *hadron, DATA_Scoring *scoring, Materials *material, DAT
   // 12-01-18 Marmitt: Add experimental magnetic field support
   #if VAR_MAGNETIC_FIELD==1
     Update_direction(hadron, v_theta, v_phi);
-    float Bx, By, Bz;
-    Bx = 5; By = 0; Bz = 0;  //Joris paper config
-    //Bx = 1; By = 0; Bz = 0;  //KVIexp config
+    //VAR_COMPUTE Bx, By, Bz;
+    VAR_COMPUTE norm = 0.45;
+    //Bx = 0; By = 1; Bz = 0;  //Joris paper config
+    //Bx = -1; By = 0; Bz = 0;  //KVIexp config
 
     ALIGNED_(64) VAR_COMPUTE v_modV[VLENGTH];
     ALIGNED_(64) VAR_COMPUTE v_Fx[VLENGTH];
@@ -182,24 +183,42 @@ void hadron_step(Hadron *hadron, DATA_Scoring *scoring, Materials *material, DAT
     ALIGNED_(64) VAR_COMPUTE v_Fz[VLENGTH];
     ALIGNED_(64) VAR_COMPUTE v_const_dV[VLENGTH];
     ALIGNED_(64) VAR_COMPUTE v_mod_dV[VLENGTH];
+    ALIGNED_(64) VAR_COMPUTE v_norme[VLENGTH];
 
     v_modV[vALL] = sqrt(2*hadron->v_T[vALL]*1.60217662e-19/(hadron->v_mass[vALL]*1.6605402e-27)); //in SI units: m/s
     v_const_dV[vALL] = v_step[vALL]*0.01/v_modV[vALL] / (hadron->v_mass[vALL]*1.6605402e-27 * hadron->v_gamma[vALL]);  //in SI units: s/kg
 
     // split the integration in 10 small steps
-    v_const_dV[vALL] = v_const_dV[vALL]/10;
-    for(i=0; i<10; i++){
-      v_Fx[vALL] = hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL] * (hadron->v_w[vALL] * Bz - hadron->v_v[vALL] * By);  //in SI units: N
-      v_Fy[vALL] = hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL] * (hadron->v_v[vALL] * Bx - hadron->v_u[vALL] * Bz);  //in SI units: N
-      v_Fz[vALL] = hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL] * (hadron->v_u[vALL] * By - hadron->v_w[vALL] * Bx);  //in SI units: N
+    v_const_dV[vALL] = v_const_dV[vALL]/1;
+    for(i=0; i<1; i++){
 
-      v_mod_dV[vALL] = v_const_dV[vALL] * sqrt(v_Fy[vALL]*v_Fy[vALL] + v_Fz[vALL]*v_Fz[vALL] + v_Fx[vALL]*v_Fx[vALL]);   //in SI units: m/s
-
-      v_theta[vALL] = asin(v_mod_dV[vALL]/v_modV[vALL]);
-      v_phi[vALL] = atan2(v_Fy[vALL], v_Fx[vALL]);
+      v_Fx[vALL] = norm * hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL]
+                        * (hadron->v_v[vALL] * ct->Bz[v_index[vALL]] - hadron->v_w[vALL] * ct->By[v_index[vALL]]);  //in SI units: N
+      v_Fy[vALL] = norm * hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL]
+                        * (hadron->v_w[vALL] * ct->Bx[v_index[vALL]] - hadron->v_u[vALL] * ct->Bz[v_index[vALL]]);  //in SI units: N
+      v_Fz[vALL] = norm * hadron->v_charge[vALL]*1.60217662e-19 * v_modV[vALL]
+                        * (hadron->v_u[vALL] * ct->By[v_index[vALL]] - hadron->v_v[vALL] * ct->Bx[v_index[vALL]]);  //in SI units: N
 
       // Changement de direction (Lorenz Force)
-      Update_direction(hadron, v_theta, v_phi);
+      //v_mod_dV[vALL] = v_const_dV[vALL] * sqrt(v_Fx[vALL]*v_Fx[vALL] + v_Fy[vALL]*v_Fy[vALL] + v_Fz[vALL]*v_Fz[vALL]);
+      //v_theta[vALL] = asin(v_mod_dV[vALL] / v_modV[vALL]);
+      //v_phi[vALL] = atan2(v_Fy[vALL], v_Fx[vALL]);
+
+      //v_theta[vALL] = acos( v_const_dV[vALL] * v_Fz[vALL] / v_modV[vALL] );
+      //v_phi[vALL] = atan2(v_Fy[vALL], v_Fx[vALL]);
+
+      //printf("Fx:%g Fy:%g Fz:%g T:%g P:%g\n", v_Fx[vALL], v_Fy[vALL], v_Fz[vALL], v_theta[vALL], v_phi[vALL]);
+
+      //Update_direction(hadron, v_theta, v_phi);
+
+      hadron->v_u[vALL] = v_modV[vALL]*hadron->v_u[vALL] + v_const_dV[vALL] * v_Fx[vALL];
+      hadron->v_v[vALL] = v_modV[vALL]*hadron->v_v[vALL] + v_const_dV[vALL] * v_Fy[vALL];
+      hadron->v_w[vALL] = v_modV[vALL]*hadron->v_w[vALL] + v_const_dV[vALL] * v_Fz[vALL];
+
+      v_norme[vALL] = sqrt(hadron->v_u[vALL]*hadron->v_u[vALL] + hadron->v_v[vALL]*hadron->v_v[vALL] + hadron->v_w[vALL]*hadron->v_w[vALL]);
+      hadron->v_u[vALL] = hadron->v_u[vALL] / v_norme[vALL];
+      hadron->v_v[vALL] = hadron->v_v[vALL] / v_norme[vALL];
+      hadron->v_w[vALL] = hadron->v_w[vALL] / v_norme[vALL];
     }
   #endif
   // 12-01-18 Marmitt: End of insertion.

@@ -30,7 +30,7 @@ DATA_CT *Read_CT_MHD(DATA_config *config){
   CT->GridSize[2] = GridSize[2];
 
   CT->Nbr_voxels = GridSize[0]*GridSize[1]*GridSize[2];
-  
+
   CT->Length[0] = VoxelLength[0]*GridSize[0];
   CT->Length[1] = VoxelLength[1]*GridSize[1];
   CT->Length[2] = VoxelLength[2]*GridSize[2];
@@ -66,6 +66,10 @@ DATA_CT *Read_CT_MHD(DATA_config *config){
 
   CT->density = (VAR_DATA*)malloc(CT->Nbr_voxels * sizeof(VAR_DATA));
   CT->material = (unsigned short int*)malloc(CT->Nbr_voxels * sizeof(unsigned short int));
+
+  #if VAR_MAGNETIC_FIELD==1
+    import_EMfield(config->CT_File, CT);
+  #endif
 
   int i;
 

@@ -83,7 +83,7 @@ struct Materials{
 	VAR_DATA SPR;
 
         // Nuclear data :
-	enum { 
+	enum {
 	  None,
 	  ICRU,
 	  Proton_Proton,
@@ -121,6 +121,9 @@ struct DATA_CT{
 	VAR_DATA Origin[3];		// voxel lengths (Lx/Nx, Ly/Ny, Lz/Nz)
 	unsigned short int *material;	// material label array
 	VAR_DATA *density;		// density array
+	VAR_DATA *Bx;				// Magnetic field array
+	VAR_DATA *By;				// Magnetic field array
+	VAR_DATA *Bz;				// Magnetic field array
 
 	// HU conversion data:
 	int Num_Density_Data;			// Number of data points for HU to density conversion
@@ -160,7 +163,7 @@ struct DATA_Scoring{
 };
 
 
-enum Hadron_type{ 
+enum Hadron_type{
 	Unknown,
 	Proton,
 	Deuteron,
@@ -219,7 +222,7 @@ struct Hadron_buffer{
 	VAR_COMPUTE Te_max;	// Energie maximum transferable à l'e-
 };
 
-enum Scenario_type{ 
+enum Scenario_type{
 	Regular,
 	Nominal,
 	Uncertainty
@@ -260,7 +263,7 @@ struct DATA_config{
 	unsigned int Create_4DCT_from_Ref;
 	unsigned int Dynamic_delivery;
 	VAR_DATA  Breathing_period;
-	
+
 	// Robustness simulation
 	unsigned int Robustness_Mode;
 	int Scenario_selection;

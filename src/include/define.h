@@ -18,7 +18,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 #include <time.h>
 #include <string.h>
 #include <float.h>
-#include <omp.h> 
+#include <omp.h>
 #include <mkl_vsl.h>
 #include <mkl.h>
 

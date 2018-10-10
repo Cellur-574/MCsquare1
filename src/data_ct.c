@@ -55,7 +55,7 @@ int Read_Density_conversion_data(char *file_name, DATA_CT *ct){
 
     // on ignore les commentaires
     if(tmp[0] == '#') continue;
-    strtok(tmp, "#");	
+    strtok(tmp, "#");
 
     data = strtok(tmp, " \t\r\n");
     if(data == NULL) continue;
@@ -75,7 +75,7 @@ int Read_Density_conversion_data(char *file_name, DATA_CT *ct){
 
     // on ignore les commentaires
     if(tmp[0] == '#') continue;
-    strtok(tmp, "#");	
+    strtok(tmp, "#");
 
     data = strtok(tmp, " \t\r\n");
     if(data == NULL) continue;
@@ -152,7 +152,7 @@ int Read_Material_conversion_data(char *file_name, DATA_CT *ct){
 
     // on ignore les commentaires
     if(tmp[0] == '#') continue;
-    strtok(tmp, "#");	
+    strtok(tmp, "#");
 
     data = strtok(tmp, " \t\r\n");
     if(data == NULL) continue;
@@ -173,7 +173,7 @@ int Read_Material_conversion_data(char *file_name, DATA_CT *ct){
 
     // on ignore les commentaires
     if(tmp[0] == '#') continue;
-    strtok(tmp, "#");	
+    strtok(tmp, "#");
 
     data = strtok(tmp, " \t\r\n");
     if(data == NULL) continue;
@@ -246,6 +246,12 @@ void Free_CT_DATA(DATA_CT *ct){
   if(ct->Conversion_HU_Material != NULL) free(ct->Conversion_HU_Material);
   if(ct->Conversion_Density_Material != NULL) free(ct->Conversion_Density_Material);
   if(ct->Conversion_Material_labels != NULL) free(ct->Conversion_Material_labels);
+
+  #if VAR_MAGNETIC_FIELD==1
+    if(ct->Bx != NULL) free(ct->Bx);
+    if(ct->By != NULL) free(ct->By);
+    if(ct->Bz != NULL) free(ct->Bz);
+  #endif
 
   free(ct);
 }

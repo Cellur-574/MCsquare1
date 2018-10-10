@@ -80,7 +80,7 @@ int main(int argc, char *argv[]){
   DATA_CT *ct = NULL;
   if(config.Simu_4D_Mode == 1){  // 4D mode
 
-    if(config.Create_Ref_from_4DCT == 0){	
+    if(config.Create_Ref_from_4DCT == 0){
       if(config.Create_4DCT_from_Ref == 1){
         ct = Read_CT_MHD(&config);		// Import reference image
         if(ct == NULL){
