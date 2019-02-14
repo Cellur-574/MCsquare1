@@ -30,6 +30,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 #include "include/compute_math.h"
 #include "include/compute_range_shifter.h"
 #include "include/compute_scenario_simulation.h"
+#include "include/compute_scenario_configuration.h"
 
 //#include <unistd.h>
 
@@ -330,6 +331,12 @@ int main(int argc, char *argv[]){
 
     // Robustness scenarios:
     if(config.Scenario_selection == 1) Scenarios_selection_random(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 2) Scenarios_selection_config1(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 3) Scenarios_selection_config2(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 4) Scenarios_selection_config3(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 5) Scenarios_selection_config4(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 6) Scenarios_selection_config5(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 7) Scenarios_selection_config6(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
     else Scenarios_selection_all(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
 
 
