@@ -1,5 +1,5 @@
 --UPenn beam model (double gaussian)--
-# Beam data library
+# Beam data library (IBA dedicated nozzle - P2)
 
 Nozzle exit to Isocenter distance
 410.0

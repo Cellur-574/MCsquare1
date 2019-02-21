@@ -20,13 +20,34 @@ else
   LIB_PATH =
 endif
 
-default : MCsquare_linux MCsquare_linux_NoArch
+BUILD_TIME := $(shell date)
+GIT_TAG := $(shell git describe --abbrev=0 --tags)
+GIT_BRANCH := $(shell git branch | grep \* | cut -d ' ' -f2-)
+GIT_COMMIT := $(shell git rev-parse HEAD)
+GIT_COMMIT_TIME := $(shell git show -s --format=%ci)
+GIT_DESCR := $(shell git describe --dirty --always --tags)
+FULL_VERSION = -DVERSION="\"Build date: $(BUILD_TIME)\nVersion: $(GIT_TAG)\nGit branch: $(GIT_BRANCH)\nCommit: $(GIT_COMMIT)\nCommit time: $(GIT_COMMIT_TIME)\nGit description: $(GIT_DESCR)\""
+
+default : MCsquare_linux
+
+all : MCsquare_linux MCsquare_linux_sse4 MCsquare_linux_avx MCsquare_linux_avx2 MCsquare_linux_avx512
 
 MCsquare_linux : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -static -m64 -march=corei7-avx -o MCsquare_linux
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -o MCsquare_linux 
 
-MCsquare_linux_NoArch : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -static -m64 -o MCsquare_linux_NoArch
+MCsquare_linux_sse4 : $(SRC)
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcorei7 -o MCsquare_linux_sse4
+
+MCsquare_linux_avx : $(SRC)
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcorei7-avx -o MCsquare_linux_avx
+
+MCsquare_linux_avx2 : $(SRC)
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcore-avx2 -o MCsquare_linux_avx2
+
+MCsquare_linux_avx512 : $(SRC)
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcore-avx512 -o MCsquare_linux_avx512
+
+
 
 MCsquare_linux_RC :	$(SRC)
 	make MCsquare_linux
@@ -55,14 +76,11 @@ lines:
 	make clean
 	find src -type f -exec cat {} + | wc -l
 
-shared : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -m64 -march=corei7-avx -o shared
-
 debug : $(SRC)
-	$(CC) $(SRC) $(LIB) $(LIB_PATH) -static -g -debug inline-debug-info -o debug
+	$(CC) $(SRC) $(LIB) $(LIB_PATH) $(FULL_VERSION) -static -g -debug inline-debug-info -o debug
 
 profile : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -p -g -o profile
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -p -g -o profile
 
 MC2_gcc : $(SRC)
 	gcc $(SRC) -fcilkplus -fopenmp -lmkl_intel_lp64 -lmkl_core -lmkl_gnu_thread -lmkl_vml_def -lm $(OPTIONS) $(LIB_PATH) -m64 -march=corei7-avx -o MC2_gcc
@@ -73,22 +91,19 @@ debug_gcc : $(SRC)
 
 
 debug_fp : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -static -fp-trap-all=common -traceback -g -o debug_fp
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -fp-trap-all=common -traceback -g -o debug_fp
 
 mic : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) -static -o mic
-
-mic_shared : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) -static -o mic_shared
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) $(FULL_VERSION) -static -o mic
 
 report : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -static -m64 -march=corei7-avx -vec-report=3 -O3 -o report
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -march=corei7-avx -vec-report=3 -O3 -o report
 
 mic_report : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) -static -vec-report=3 -o mic_report
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) $(FULL_VERSION) -static -vec-report=3 -o mic_report
 
 novec : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) -static -no-vec -o novec
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(MIC_ENABLED) $(LIB_PATH) $(FULL_VERSION) -static -no-vec -o novec
 
 novec_cpu : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) -static -no-vec -o novec_cpu
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -no-vec -o novec_cpu
