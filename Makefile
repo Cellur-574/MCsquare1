@@ -33,7 +33,7 @@ default : MCsquare_linux
 all : MCsquare_linux MCsquare_linux_sse4 MCsquare_linux_avx MCsquare_linux_avx2 MCsquare_linux_avx512
 
 MCsquare_linux : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -o MCsquare_linux 
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -o MCsquare_linux
 
 MCsquare_linux_sse4 : $(SRC)
 	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcorei7 -o MCsquare_linux_sse4
@@ -60,7 +60,7 @@ MCsquare_mac_NoArch :	$(SRC)
 	$(CC) $(SRC) -mkl -lm -qopenmp $(OPTIONS)  -m64 -D_FORTIFY_SOURCE=1 -o MCsquare_mac_NoArch
 
 MC2_gcc_UMCG : $(SRC)
-	gcc $(SRC) -fcilkplus -fopenmp -lmkl_intel_lp64 -lmkl_core -lmkl_gnu_thread -lm -ldl $(OPTIONS) $(LIB_PATH) -static -m64 -march=corei7-avx  -I/opt/intel/compilers_and_libraries_2018.2.199/linux/mkl/include/ -L/opt/intel/compilers_and_libraries_2018.2.199/linux/mkl/lib/intel64_lin -o MC2_gcc
+	gcc $(SRC) -fcilkplus -fopenmp -lmkl_intel_lp64 -lmkl_core -lmkl_gnu_thread -lm -ldl $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -march=corei7-avx  -I/opt/intel/compilers_and_libraries_2018.2.199/linux/mkl/include/ -L/opt/intel/compilers_and_libraries_2018.2.199/linux/mkl/lib/intel64_lin -o MC2_gcc
 
 
 

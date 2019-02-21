@@ -65,7 +65,7 @@ void LET_Scoring(DATA_Scoring *scoring, int index, VAR_COMPUTE multiplicity, VAR
   if(config->LET_Calculation_Method == 0){			// 0 = DepositedEnergy
     scoring->LET[index] += multiplicity * dE * dE / step;
   }
-  else{				
+  else{
     scoring->LET[index] += multiplicity * dE * stop_pow;
   }
 
@@ -117,10 +117,10 @@ VAR_SCORING Process_batch(DATA_Scoring *Tot_scoring, DATA_Scoring *batch, DATA_C
 
   double voxel_volume = ct->VoxelLength[0]*ct->VoxelLength[1]*ct->VoxelLength[2];
   VAR_SCORING tmp, sigma=0, max_dose=0;
-  int count=0;
+  int j, count=0;
 
   #pragma omp parallel for reduction(max: max_dose)
-  for(int j=0; j<ct->Nbr_voxels; j++){
+  for(j=0; j<ct->Nbr_voxels; j++){
     batch->dose[j] = batch->energy[j] / (voxel_volume*ct->density[j]);
     Tot_scoring->energy[j] += batch->energy[j];
     Tot_scoring->dose[j] += batch->dose[j];
@@ -130,7 +130,7 @@ VAR_SCORING Process_batch(DATA_Scoring *Tot_scoring, DATA_Scoring *batch, DATA_C
 
   if(config->Score_LET == 1){
     #pragma omp parallel for
-    for(int j=0; j<ct->Nbr_voxels; j++){
+    for(j=0; j<ct->Nbr_voxels; j++){
       Tot_scoring->LET[j] += batch->LET[j];
       Tot_scoring->LET_denominator[j] += batch->LET_denominator[j];
     }
@@ -138,16 +138,16 @@ VAR_SCORING Process_batch(DATA_Scoring *Tot_scoring, DATA_Scoring *batch, DATA_C
 
   if(config->Score_PromptGammas == 1){
     #pragma omp parallel for
-    for(int j=0; j<ct->Nbr_voxels; j++){
+    for(j=0; j<ct->Nbr_voxels; j++){
       Tot_scoring->PG_particles[j] += batch->PG_particles[j];
     }
 
     #pragma omp parallel for
-    for(int j=0; j<config->PG_Spectrum_NumBin; j++) Tot_scoring->PG_spectrum[j] += batch->PG_spectrum[j];
+    for(j=0; j<config->PG_Spectrum_NumBin; j++) Tot_scoring->PG_spectrum[j] += batch->PG_spectrum[j];
   }
 
   count = 0;
-  for(int j=0; j<ct->Nbr_voxels; j++){
+  for(j=0; j<ct->Nbr_voxels; j++){
     if(Tot_scoring->dose[j] > 0.5*max_dose){
       //sigma += sqrt(Tot_scoring->dose_squared[j] - Tot_scoring->dose[j]*Tot_scoring->dose[j]/Num_batch) / (Tot_scoring->dose[j]/Num_batch);
       sigma += sqrt(Num_batch * (Tot_scoring->dose_squared[j]*Num_batch/(Tot_scoring->dose[j]*Tot_scoring->dose[j]) - 1.0) );
