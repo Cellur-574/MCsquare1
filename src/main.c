@@ -374,7 +374,8 @@ int main(int argc, char *argv[]){
     }
 
     // Robustness scenarios:
-    if(config.Scenario_selection == 1) Scenarios_selection_random(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    if(config.Scenario_selection == 2) Scenarios_selection_from_file(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
+    else if(config.Scenario_selection == 1) Scenarios_selection_random(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
     else Scenarios_selection_all(&config, material, ct, CT_phases, plan, &machine, Fields, file_path);
 
 

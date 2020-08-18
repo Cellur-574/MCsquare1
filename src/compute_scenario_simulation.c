@@ -16,7 +16,6 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 void Scenarios_selection_all(DATA_config *config, Materials *material, DATA_CT *ct, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields, char *file_path){
 
   int a, i, j, k, l;
-  FILE *file_hdl = NULL;
   VAR_COMPUTE norm;
 
   config->TotalNumScenarios = 81;
@@ -95,10 +94,7 @@ void Scenarios_selection_all(DATA_config *config, Materials *material, DATA_CT *
     	    config->Current_Random_setup[2] = config->Random_Setup_Error[2];
 
 	    sprintf(config->output_robustness_suffix, "_Scenario_%d-%d", config->Current_scenario, config->TotalNumScenarios);
-	    
-	    file_hdl = fopen(file_path, "a");
-	    fprintf(file_hdl, "Scenario (%d/%d): Systematic_Setup(%.3f %.3f %.3f mm) Random_Setup(%.3f %.3f %.3f mm) Systematic_Range(%.2f %%)\n", config->Current_scenario, config->TotalNumScenarios, 10*config->Current_Systematic_setup[0], 10*config->Current_Systematic_setup[1], 10*config->Current_Systematic_setup[2], 10*config->Current_Random_setup[0], 10*config->Current_Random_setup[1], 10*config->Current_Random_setup[2], config->Current_Range_error);
-	    fclose(file_hdl);
+	    write_scenario_config(config, plan, file_path, 0);
 
 	    Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
 	  }
@@ -115,7 +111,6 @@ void Scenarios_selection_all(DATA_config *config, Materials *material, DATA_CT *
 void Scenarios_selection_random(DATA_config *config, Materials *material, DATA_CT *ct, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields, char *file_path){
 
   int i, j, a, f;
-  FILE *file_hdl = NULL;
 
   // Init RNG
   VSLStreamStatePtr RNDstream;					// un stream de RNG
@@ -202,22 +197,7 @@ void Scenarios_selection_random(DATA_config *config, Materials *material, DATA_C
     
       // Simulation
       sprintf(config->output_robustness_suffix, "_Scenario_%d-%d", config->Current_scenario, config->TotalNumScenarios);
-	    
-      file_hdl = fopen(file_path, "a");
-      fprintf(file_hdl, "Scenario (%d/%d): ", config->Current_scenario, config->TotalNumScenarios);
-      fprintf(file_hdl, "Systematic_Setup(%.2f %.2f %.2f mm) ", 10*config->Current_Systematic_setup[0], 10*config->Current_Systematic_setup[1], 10*config->Current_Systematic_setup[2]);
-      fprintf(file_hdl, "Random_Setup(%.2f %.2f %.2f mm) ", 10*config->Current_Random_setup[0], 10*config->Current_Random_setup[1], 10*config->Current_Random_setup[2]);
-      fprintf(file_hdl, "Systematic_Range(%+.2f %%) ", config->Current_Range_error);
-      if(config->Simu_4D_Mode == 1) fprintf(file_hdl, "Motion_amplitude(%.1f %%) ", 100*config->Current_Breathing_amplitude);
-      if(config->Simu_4D_Mode == 1 && config->Dose_4D_Accumulation == 0) fprintf(file_hdl, "4D_phase(%.1d) ", config->Current_4D_phase+1);
-      if(config->Dynamic_delivery == 1){
-        fprintf(file_hdl, "Motion_period(%.1f s) ", config->Current_Breathing_period);
-        fprintf(file_hdl, "Start_delivery(");
-        for(f=0;f<plan->NumberOfFields;f++) fprintf(file_hdl, "%.1f%% ", 100*config->Current_init_delivery_points[f]);
-        fprintf(file_hdl, "period) ");
-      }
-      fprintf(file_hdl, "\n");
-      fclose(file_hdl);
+	  write_scenario_config(config, plan, file_path, 1);
 
       Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
 
@@ -228,11 +208,69 @@ void Scenarios_selection_random(DATA_config *config, Materials *material, DATA_C
   if(config->Simu_4D_Mode != 0 && (config->Systematic_Amplitude_Error != 0.0 || config->Random_Amplitude_Error != 0.0)){
     config->Current_Breathing_amplitude = 1.0;
     Breathing_amplitude_variation(config, ct, CT_phases, Fields);
-    config->Num_Primaries = (unsigned long)config->Num_Primaries * plan->NumberOfFractions;
   }
+  config->Num_Primaries = (unsigned long)config->Num_Primaries * plan->NumberOfFractions;
 
 }
 
+
+
+void Scenarios_selection_from_file(DATA_config *config, Materials *material, DATA_CT *ct, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields, char *file_path){
+
+  int i, j, a;
+
+  printf("\nScenario selection from file %s\n", "./Robustness_scenarios.txt");
+  
+  FILE *file_hdl = NULL;
+  file_hdl = init_scenarios_from_file(config, plan, "./Robustness_scenarios.txt");
+  if(file_hdl == NULL){
+    printf("\n\nError: unable to read robustness scenario file %s\n\n", "./Robustness_scenarios.txt");
+    return;
+  }
+  
+  config->Current_scenario = 0;
+  config->Current_scenario_type = Uncertainty;
+  config->Fraction_accumulation = 1;
+  config->Num_Primaries = (unsigned long)config->Num_Primaries / plan->NumberOfFractions;
+  
+  for(i=0; i<config->TotalNumScenarios; i++){
+    config->Current_scenario += 1;
+    sprintf(config->output_robustness_suffix, "_Scenario_%d-%d", config->Current_scenario, config->TotalNumScenarios);
+    
+    config->Current_fraction = 1;
+    set_scenario_from_file(config, file_hdl);
+      
+    Density_scaling(ct->Nominal_density, ct->Scaled_density, ct->Nbr_voxels, 1.0 - (config->Current_Range_error * 0.01));
+    ct->density = ct->Scaled_density;
+    if(config->Simu_4D_Mode == 1){ 
+      for(a=0; a < config->Num_4DCT_phases; a++){
+	    Density_scaling(CT_phases[a]->Nominal_density, CT_phases[a]->Scaled_density, ct->Nbr_voxels, 1.0 - (config->Current_Range_error * 0.01));
+	    CT_phases[a]->density = CT_phases[a]->Scaled_density;
+      }
+    }
+    
+    write_scenario_config(config, plan, file_path, 1);
+    Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
+    
+    for(j=1; j<plan->NumberOfFractions; j++){
+      config->Current_fraction += 1;
+      set_scenario_from_file(config, file_hdl);
+      
+      write_scenario_config(config, plan, file_path, 1);
+      Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
+    }
+  }
+  
+  fclose(file_hdl);
+  
+  // reset to nominal data
+  if(config->Simu_4D_Mode != 0 && (config->Systematic_Amplitude_Error != 0.0 || config->Random_Amplitude_Error != 0.0)){
+    config->Current_Breathing_amplitude = 1.0;
+    Breathing_amplitude_variation(config, ct, CT_phases, Fields);
+  }
+  config->Num_Primaries = (unsigned long)config->Num_Primaries * plan->NumberOfFractions;
+
+}
 
 
 

@@ -14,7 +14,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 void Translation_uncertainty(Hadron_buffer *hadron, DATA_config *config, VSLStreamStatePtr RNG_Stream){
 
-  if(config->Scenario_selection == 1){
+  if(config->Scenario_selection != 0){
     hadron->x = hadron->x - config->Current_Systematic_setup[0] - config->Current_Random_setup[0];
     hadron->y = hadron->y - config->Current_Systematic_setup[1] - config->Current_Random_setup[1];
     hadron->z = hadron->z - config->Current_Systematic_setup[2] - config->Current_Random_setup[2];
