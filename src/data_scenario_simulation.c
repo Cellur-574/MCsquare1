@@ -24,7 +24,7 @@ void write_scenario_config(DATA_config *config, plan_parameters *plan, char *fil
 	fprintf(file_hdl, "Scenario (%d/%d): ", config->Current_scenario, config->TotalNumScenarios);
 	fprintf(file_hdl, "Systematic_Setup(%.2f %.2f %.2f mm) ", 10*config->Current_Systematic_setup[0], 10*config->Current_Systematic_setup[1], 10*config->Current_Systematic_setup[2]);
 	fprintf(file_hdl, "Random_Setup(%.2f %.2f %.2f mm) ", 10*config->Current_Random_setup[0], 10*config->Current_Random_setup[1], 10*config->Current_Random_setup[2]);
-	fprintf(file_hdl, "Systematic_Range(%+.2f %%) ", config->Current_Range_error);
+	fprintf(file_hdl, "Systematic_Range(%.2f %%) ", config->Current_Range_error);
 	if(config->Simu_4D_Mode == 1) fprintf(file_hdl, "Motion_amplitude(%.1f %%) ", 100*config->Current_Breathing_amplitude);
 	if(config->Simu_4D_Mode == 1 && config->Dose_4D_Accumulation == 0) fprintf(file_hdl, "4D_phase(%.1d) ", config->Current_4D_phase+1);
 	if(config->Dynamic_delivery == 1){
