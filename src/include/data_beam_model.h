@@ -30,7 +30,8 @@ struct spot_parameters
 
 enum RangeShifter_setting{
 	OUT,
-	IN
+	IN,
+	ENERGY
 } ;
 
 typedef struct ControlPoint_parameters ControlPoint_parameters;
@@ -47,6 +48,7 @@ struct ControlPoint_parameters
     double RS_IsocenterDist;
     double RS_WET;
     double RS_Thickness;
+    double RS_FlashEnergy;
 };
 
 enum RangeShifter_type{

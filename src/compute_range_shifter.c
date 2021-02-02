@@ -11,10 +11,12 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 
 #include "include/compute_range_shifter.h"
+#include "include/flash.h"
+
 
 int Init_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, Materials *material, DATA_config *config){
 
-  int i, j, r, RS_beam_enabled = 0, RS_layer_enabled = 0;
+  int i, j, r, RS_beam_enabled = 0, RS_layer_enabled = 0, RS_energy_enabled=0;
   double SPR = 1.0;
 
   for(i=0; i<plan->NumberOfFields; i++){
@@ -38,7 +40,23 @@ int Init_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, M
 	SPR = machine->RS_Density[r] * material[machine->RS_Material[r]].Stop_Pow[(int)floor(100/PSTAR_BIN)] / material[config->Water_Material_ID].Stop_Pow[(int)floor(100/PSTAR_BIN)];
 
 	for(j=0; j<plan->fields[i].NumberOfControlPoints; j++){
-	  if(plan->fields[i].ControlPoints[j].RS_setting == IN && plan->fields[i].ControlPoints[j].RS_WET > 0){
+	  if (plan->fields[i].ControlPoints[j].RS_setting == ENERGY) {
+	    float energy = plan->fields[i].ControlPoints[j].Energy;
+	    float flashEnergy = plan->fields[i].ControlPoints[j].RS_FlashEnergy;
+	    float th = RSThickness(energy, flashEnergy) / (10.0*plan->fields[i].ControlPoints[j].RS_WET);
+	    
+	    printf("Converting energy: %4.2f MeV with range: %4.2f mm into thickness: %4.2f mm\n", energy, energyToRange(energy)*10.0, th*10.0);
+	    
+	    plan->fields[i].ControlPoints[j].RS_Thickness = th;
+	    plan->fields[i].ControlPoints[j].RS_IsocenterDist = plan->fields[i].ControlPoints[j].RS_IsocenterDist - th;
+	    plan->fields[i].ControlPoints[j].Energy = flashEnergy;
+	    
+	    plan->fields[i].ControlPoints[j].RS_setting = IN;
+	    
+	    RS_layer_enabled = 1;
+	    RS_energy_enabled = 1;
+	  }
+	  else if(plan->fields[i].ControlPoints[j].RS_setting == IN && plan->fields[i].ControlPoints[j].RS_WET > 0){
 	    RS_layer_enabled = 1;
 	    plan->fields[i].ControlPoints[j].RS_Thickness = plan->fields[i].ControlPoints[j].RS_WET / SPR;
 	  }
@@ -55,6 +73,9 @@ int Init_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, M
       }
     }
   }
+  
+  if (RS_energy_enabled)
+    printf("Energy will be converted to range shifter\n");
 
   if(RS_beam_enabled == 1 && RS_layer_enabled == 1) config->RangeShifter_enabled = 1;
 

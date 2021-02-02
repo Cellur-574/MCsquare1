@@ -900,6 +900,7 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 	    	  read_token = strtok(read, " \t\r\n");
 	    	  if(strcmp(read_token, "OUT") == 0) plan->fields[l].ControlPoints[j].RS_setting = OUT;
 	    	  else if(strcmp(read_token, "IN") == 0) plan->fields[l].ControlPoints[j].RS_setting = IN;
+	    	  else if(strcmp(read_token, "ENERGY") == 0) plan->fields[l].ControlPoints[j].RS_setting = ENERGY;
 		  else{
 	      	    printf("\n Error: \"%s\" is not a valid value for RangeShifterSetting in \"%s\"\n\n", read_token, plan_name);
 	    	  }
@@ -919,6 +920,14 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 	      	    printf("\n Error: \"%s\" is not a valid value for RangeShifterWaterEquivalentThickness in \"%s\"\n\n", read_token, plan_name);
 	    	  }
 	    	  else plan->fields[l].ControlPoints[j].RS_WET = atof(read_token) / 10.0;
+	  	}
+	  else if(strcmp(read_token, "####FlashEnergy") == 0){
+	    	  fgets(read, 500, plan_file);
+	    	  read_token = strtok(read, " \t\r\n");
+	    	  if(!isUnsignedFloat(read_token)){
+	      	    printf("\n Error: \"%s\" is not a valid value for FlashEnergy in \"%s\"\n\n", read_token, plan_name);
+	    	  }
+	    	  else plan->fields[l].ControlPoints[j].RS_FlashEnergy = atof(read_token);
 	  	}
 		else if(strcmp(read_token, "####NbOfScannedSpots") == 0){
 	    	  fgets(read, 500, plan_file);
