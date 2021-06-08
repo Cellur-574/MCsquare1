@@ -1,3 +1,7 @@
+This version test gpu offload using oneapi by only offloading one loop so far.
+If you want to look at how it's done go to src/data_ct_mhd.c
+The offloaded part is only executed once before the main simulation, due to JIT compilation for the gpu code you will likely see longer execution time than if you use the base version. 
+
 On Linux:
 
 Compile MCsquare with the command: make
@@ -6,8 +10,13 @@ Compile MCsquare with the command: make
 Configure the simulation in config.txt
 Then, run MCsquare with the launcher: ./MCsquare
 
+You can use the option -p to test a little offload example.
 
 On Windows:
+
+Makefile.bat not yet tweaked for oneapi, you can go to:
+https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html
+To find out the correct linker options and once you correctly changed Makefile.bat:
 
 Compile MCsquare by running Makefile.bat
 (You may need to adapt the path to librarary directories in Makefile.bat)
