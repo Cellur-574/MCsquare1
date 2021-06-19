@@ -18,12 +18,11 @@ void proton_proton_cross_section(Hadron *hadron, VAR_COMPUTE *v_density, VAR_COM
   __assume_aligned(v_density, 64);
 
 
-  if(hadron->v_T[vALL] > 10*UMeV){
-    v_result[vALL] = v_density[vALL] * (0.315*pow(hadron->v_T[vALL]/UMeV, -1.126) + 3.78e-6 * hadron->v_T[vALL]/UMeV) / 0.1119;
+  for(int v = 0; v<VLENGTH; v++){
+    if(hadron->v_T[v] > 10*UMeV) v_result[v] = v_density[v] * (0.315*pow(hadron->v_T[v]/UMeV, -1.126) + 3.78e-6 * hadron->v_T[v]/UMeV) / 0.1119;
+    else v_result[v] = 0.0;
   }
-  else{
-    v_result[vALL] = 0.0;
-  }
+
  
   return;
 }
@@ -37,34 +36,29 @@ void total_Nuclear_cross_section(Hadron *hadron, Materials *material, int *v_mat
   __assume_aligned(v_density, 64);
   __assume_aligned(v_result, 64);
 
-  int i;
-
   ALIGNED_(64) int v_index[VLENGTH];
-//  v_index[vALL] = (int)floor(hadron->v_T[vALL]/(UMeV*INTERP_BIN));
   ALIGNED_(64) VAR_COMPUTE v_T[VLENGTH];
-  v_T[vALL] = hadron->v_T[vALL] / (UMeV*INTERP_BIN);
-  v_index[vALL] = (int)floor(v_T[vALL]);
-
   ALIGNED_(64) VAR_COMPUTE v_T1[VLENGTH];
-  v_T1[vALL] = v_index[vALL] * UMeV * INTERP_BIN;
-
   ALIGNED_(64) VAR_COMPUTE v_T2[VLENGTH];
-  v_T2[vALL] = (v_index[vALL]+1) * UMeV * INTERP_BIN;
-
   ALIGNED_(64) VAR_COMPUTE v_Cross_section1[VLENGTH];
-  for(i=0; i<VLENGTH; i++){
-    v_Cross_section1[i] = (VAR_COMPUTE)material[v_material_label[i]].Interp_Total_Nuclear_Cross_Section[v_index[i]];
-  }
-
   ALIGNED_(64) VAR_COMPUTE v_Cross_section2[VLENGTH];
-  for(i=0; i<VLENGTH; i++){
-    v_Cross_section2[i] = (VAR_COMPUTE)material[v_material_label[i]].Interp_Total_Nuclear_Cross_Section[v_index[i]+1];
+
+  #pragma omp simd
+  for(int v = 0; v<VLENGTH; v++){
+    v_T[v] = hadron->v_T[v] / (UMeV*INTERP_BIN);
+    v_index[v] = (int)floor(v_T[v]);
+    v_T1[v] = v_index[v] * UMeV * INTERP_BIN;
+    v_T2[v] = (v_index[v]+1) * UMeV * INTERP_BIN;
+    v_Cross_section1[v] = (VAR_COMPUTE)material[v_material_label[v]].Interp_Total_Nuclear_Cross_Section[v_index[v]];
+    v_Cross_section2[v] = (VAR_COMPUTE)material[v_material_label[v]].Interp_Total_Nuclear_Cross_Section[v_index[v]+1];
   }
 
   vec_Linear_Interpolation(hadron->v_T, v_T1, v_T2, v_Cross_section1, v_Cross_section2, v_result);
 
-  v_result[vALL] = v_result[vALL] * v_density[vALL];
-
+  #pragma omp simd
+  for(int v = 0; v<VLENGTH; v++){
+    v_result[v] = v_result[v] * v_density[v];
+  }
 
   return;
 }
@@ -206,11 +200,15 @@ VAR_COMPUTE Compute_Elastic_PP(int hadron_index, Hadron *hadron, Hadron_buffer *
   VAR_COMPUTE dE = hadron->v_T[hadron_index] * (1-cos_theta_CM) / 2.0;
 
   ALIGNED_(64) VAR_COMPUTE v_theta[VLENGTH];
-  v_theta[vALL] = 0.0;
-  v_theta[hadron_index] = acos( (cos_theta_CM+1.0)/sqrt((cos_theta_CM+1.0)*(cos_theta_CM+1.0) + (1 - hadron->v_T[hadron_index]/(hadron->v_T[hadron_index]+2*MC2_PRO))*(1.0-cos_theta_CM*cos_theta_CM)) );
-
   ALIGNED_(64) VAR_COMPUTE v_phi[VLENGTH];
-  v_phi[vALL] = 0.0;
+
+  #pragma omp simd
+  for(int v = 0; v<VLENGTH; v++){
+    v_theta[v] = 0.0;
+    v_phi[v] = 0.0;
+  }
+
+  v_theta[hadron_index] = acos( (cos_theta_CM+1.0)/sqrt((cos_theta_CM+1.0)*(cos_theta_CM+1.0) + (1 - hadron->v_T[hadron_index]/(hadron->v_T[hadron_index]+2*MC2_PRO))*(1.0-cos_theta_CM*cos_theta_CM)) );
   v_phi[hadron_index] = 2*M_PI*single_rand_uniform(RNG_Stream);
       	  
   // Secondary proton :
@@ -275,11 +273,15 @@ VAR_COMPUTE Compute_Elastic_ICRU(int hadron_index, Hadron *hadron, Materials *ma
   VAR_COMPUTE tau = sqrt( (MC2_PRO/(material->A*Uamu)) * (MC2_PRO/(material->A*Uamu)) * (1-beta2_CM) + beta2_CM );
 
   ALIGNED_(64) VAR_COMPUTE v_theta[VLENGTH];
-  v_theta[vALL] = 0.0;
-  v_theta[hadron_index] = acos( (cos_theta_CM+tau)/sqrt( (cos_theta_CM+tau)*(cos_theta_CM+tau) + (1 - cos_theta_CM*cos_theta_CM)/gamma2_CM ) );
-
   ALIGNED_(64) VAR_COMPUTE v_phi[VLENGTH];
-  v_phi[vALL] = 0.0;
+  
+  #pragma omp simd
+  for(int v = 0; v<VLENGTH; v++){
+    v_theta[v] = 0.0;
+    v_phi[v] = 0.0;
+  }
+
+  v_theta[hadron_index] = acos( (cos_theta_CM+tau)/sqrt( (cos_theta_CM+tau)*(cos_theta_CM+tau) + (1 - cos_theta_CM*cos_theta_CM)/gamma2_CM ) );
   v_phi[hadron_index] = 2*M_PI*single_rand_uniform(RNG_Stream);
 
   Update_direction(hadron, v_theta, v_phi);

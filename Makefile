@@ -12,11 +12,10 @@ ifdef COMSPEC
 
   LIB_PATH = -link -libpath:$(INTEL64LIB)  -link -libpath:$(VCLIB)  -link -libpath:$(WINSDK)
 else
-  CC = icc
+  CC = icx
   SRC = $(wildcard src/*.c)
-  LIB = -lm -qopenmp -mkl -D_GNU_SOURCE
-#  OPTIONS = -Wall -O3
-  OPTIONS = -w -O3
+  LIB = -D_GNU_SOURCE -L${MKLROOT}/lib/intel64 -lmkl_sycl -lmkl_intel_ilp64 -lmkl_intel_thread -lmkl_core -liomp5 -lsycl -lOpenCL -lpthread -lm -ldl
+  OPTIONS = -g -x c -w -O3 -fiopenmp -fopenmp-targets=spir64  -DMKL_ILP64  -I"${MKLROOT}/include" 
   MIC_ENABLED = -mmic
   LIB_PATH =
 endif
@@ -34,19 +33,19 @@ default : MCsquare_linux
 all : MCsquare_linux MCsquare_linux_sse4 MCsquare_linux_avx MCsquare_linux_avx2 MCsquare_linux_avx512
 
 MCsquare_linux : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -o MCsquare_linux 
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -m64 -o MCsquare_linux 
 
 MCsquare_linux_sse4 : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcorei7 -o MCsquare_linux_sse4
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -m64 -xcorei7 -o MCsquare_linux_sse4
 
 MCsquare_linux_avx : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcorei7-avx -o MCsquare_linux_avx
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -m64 -xcorei7-avx -o MCsquare_linux_avx
 
 MCsquare_linux_avx2 : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcore-avx2 -o MCsquare_linux_avx2
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -m64 -xcore-avx2 -o MCsquare_linux_avx2
 
 MCsquare_linux_avx512 : $(SRC)
-	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcore-avx512 -o MCsquare_linux_avx512
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -m64 -xcore-avx512 -o MCsquare_linux_avx512
 
 
 
@@ -79,6 +78,9 @@ lines:
 
 debug : $(SRC)
 	$(CC) $(SRC) $(LIB) $(LIB_PATH) $(FULL_VERSION) -static -g -debug inline-debug-info -o debug
+
+vtune : $(SRC)
+	$(CC) $(SRC) $(LIB) $(LIB_PATH) $(FULL_VERSION) -Wall -o3 -fiopenmp -fopenmp-targets=spir64 -g -debug inline-debug-info -xcore-avx512 -o VTune
 
 profile : $(SRC)
 	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -p -g -o profile

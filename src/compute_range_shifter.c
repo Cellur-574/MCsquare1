@@ -118,7 +118,7 @@ void Simulate_RangeShifter(Hadron_buffer *hadron_list, ControlPoint_parameters *
   Init_particles(&hadron);
 
   int Nbr_HadronSimulated = 0;
-  int i, j, count;
+  int i, j, k, count;
 
   ALIGNED_(64) VAR_COMPUTE RS_exit_position[VLENGTH];
   ALIGNED_(64) int Hadron_ID[VLENGTH] = {0};
@@ -147,7 +147,10 @@ void Simulate_RangeShifter(Hadron_buffer *hadron_list, ControlPoint_parameters *
       } // if unknown
     } // for loop VLENGTH
 
-    count = __sec_reduce_add(hadron.v_type[vALL]);
+    count =0;
+    #pragma omp parallel for shared(hadron) reduction(+: count)
+    for(k=0; k < VLENGTH; k++)
+	    count += hadron.v_type[k];
     if(count == 0){
       break;
     }

@@ -73,7 +73,7 @@ DATA_CT *Read_CT_MHD(DATA_config *config){
   int i;
 
   #pragma omp target teams distribute parallel for \
-  map(to: CT->Num_Materials_Data, CT->Conversion_HU_Material[0:CT->Nbr_voxels], hu[0:CT->Nbr_voxels], CT->Conversion_Material_labels[0:CT->Num_Materials_Data], \
+  map(to: CT->Num_Materials_Data, CT->Conversion_HU_Material[0:CT->Num_Materials_Data], hu[0:CT->Nbr_voxels], CT->Conversion_Material_labels[0:CT->Num_Materials_Data], \
   CT->Num_Density_Data, CT->Conversion_HU_Density[0:CT->Num_Density_Data], CT->Conversion_Densities[0:CT->Num_Density_Data])\
   map(from: CT->material[0:CT->Nbr_voxels], CT->density[0:CT->Nbr_voxels])
   for(i=0; i<CT->Nbr_voxels; i++){

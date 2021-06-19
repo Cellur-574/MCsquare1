@@ -411,7 +411,7 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
     int Nbr_HadronToSimulate = 0;
 
     // variables
-    int i, count, stop = 0;
+    int i, j, count, stop = 0;
     float progress_binning = 10.0;
     float progress_interval = progress_binning * Num_primaries / 100;
     float progress_next = progress_interval;
@@ -444,7 +444,9 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
 	  }
 
 	  else{
-	    count = __sec_reduce_add(hadron.v_type[vALL]);
+	    count = 0;
+	    for(j=0; j < VLENGTH; j++)
+		    count += hadron.v_type[j];
 	    if(count == 0) stop = 1;
 	  }
 
@@ -498,11 +500,10 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
       ptr_LET_denominator[tid] = scoring.LET_denominator;
     }
 
+    #pragma omp barrier
     int k,p;
 
-    #pragma omp barrier
-
-    #pragma omp for
+    #pragma omp master
     for(k=0; k<Tot_scoring->Nbr_voxels; ++k){
       for(p=0; p<config->Num_Threads; ++p){
          Tot_scoring->dose[k] += ptr_dose_scoring[p][k];  
@@ -544,6 +545,7 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
       }
     }
 
+    #pragma omp barrier
     // Delete dynamic variables
     Free_Scoring(&scoring);
 

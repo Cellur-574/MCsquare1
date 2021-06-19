@@ -56,7 +56,8 @@ void rand_normal(VSLStreamStatePtr stream, VAR_COMPUTE *v_rnd, VAR_COMPUTE *v_mu
     vdRngGaussian( VSL_RNG_METHOD_GAUSSIAN_BOXMULLER, stream, VLENGTH, v_rnd, 0.0, 1.0);		// VSL_RNG_METHOD_GAUSSIAN_ICDF
   #endif
 
-  v_rnd[vALL] = v_sigma[vALL] * v_rnd[vALL] + v_mu[vALL];
+  for(int v = 0; v<VLENGTH; v++)
+    v_rnd[v] = v_sigma[v] * v_rnd[v] + v_mu[v];
 
   return;
 }
@@ -73,7 +74,8 @@ void rand_normal_zero(VSLStreamStatePtr stream, VAR_COMPUTE *v_rnd, VAR_COMPUTE 
     vdRngGaussian( VSL_RNG_METHOD_GAUSSIAN_BOXMULLER, stream, VLENGTH, v_rnd, 0.0, 1.0);		// VSL_RNG_METHOD_GAUSSIAN_ICDF
   #endif
 
-  v_rnd[vALL] = v_sigma[vALL] * v_rnd[vALL];
+  for(int v = 0; v<VLENGTH; v++)
+    v_rnd[v] = v_sigma[v] * v_rnd[v];
 
   return;
 }

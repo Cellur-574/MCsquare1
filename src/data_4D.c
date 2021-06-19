@@ -151,7 +151,7 @@ DATA_CT **Import_4DCT(DATA_config *config){
 
 VAR_DATA *Import_Def_Field(char *file_path, int *GridSize, VAR_DATA *Spacing, VAR_DATA *Origin){
 
-  int i, j, k, l, m;
+  int j, k, l, m;
   
   VAR_DATA *Field_tmp = import_MHD_image(file_path, GridSize, Spacing, Origin);
   if(Field_tmp == NULL) return NULL;

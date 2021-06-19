@@ -25,7 +25,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 #endif
 
 
-DATA_StructList *load_all_structs();
+DATA_StructList *load_all_structs(void);
 void import_struct(DATA_Struct *Struct, char *file_name);
 void display_structs_information(DATA_StructList *StructList);
 void Free_all_structs(DATA_StructList **StructList);

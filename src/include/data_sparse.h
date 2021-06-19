@@ -36,7 +36,7 @@ void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *sco
 VAR_DATA *import_Sparse_image(char *file_name, int *GridSize, VAR_DATA *VoxelLength, VAR_DATA *Origin);
 DATA_Sparse_Header Read_Sparse_Header(char *file_name);
 void Display_Sparse_Header(DATA_Sparse_Header *Header);
-DATA_Sparse_Header Init_Sparse_Header();
+DATA_Sparse_Header Init_Sparse_Header(void);
 int Merge_Sparse_Files(char *InputPath, char *FileName, int NbrDirectories, char *OutputFile);
 
 #endif

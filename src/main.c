@@ -34,8 +34,58 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 //#include <unistd.h>
 
+// openmp_host_calc_pi is a simple parallel
+// calcuation that uses openmp running
+// on the host.   By default openmp
+// will use all the cores available
+// and execute the code in parallel and
+// then perform a reduction.
+float openmp_host_calc_pi(int num_steps) {
+  float step = (1.0f / num_steps);
+  float pi = 0.0;
+  float sum = 0.0;
+#pragma omp parallel for reduction(+ : sum)
+  for (int i = 1; i < num_steps; i++) {
+    float x = ((float)i - 0.5f) * step;
+    sum = sum + 4.0f / (1.0f + x * x);
+  }
+  pi = step * sum;
+  return pi;
+}
+
+float helper_test(int i, float step) {
+	return ((float)i - 0.5f) * step;
+}
+
+// openmp_device_calc_pi is a simple parallel
+// calcuation that uses openmp running
+// on the device through the use of the
+// target specifier.
+// This will  execute the code in parallel.
+
+float openmp_device_calc_pi(int num_steps) {
+  float pi = 0.0;
+  float step = (1.0f / num_steps);
+  float sum = 0.0;
+#pragma omp target teams distribute parallel for reduction(+ : sum)
+  for (int i = 1; i < num_steps; i++) {
+    //float x = ((float)i - 0.5f) * step;
+     float x = helper_test(i, step);
+     sum = sum + 4.0f / (1.0 + x * x);
+  }
+  pi = sum * step;
+  return pi;
+}
+
 int main(int argc, char *argv[]){
 
+	//Test offload
+	if(argc > 1 && strcmp(argv[1], "-p") == 0){
+		float pi_host = openmp_host_calc_pi(100000);
+		float pi_gpu = openmp_device_calc_pi(100000);
+		printf("host pi is %f, and gpu pi is %f\n",pi_host, pi_gpu);
+		return 0;
+	}
   //////////////////////
   // Initialisation
   //////////////////////
