@@ -315,6 +315,8 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
     double XTheta[2];
     double YPhi[2];
     double sigmas[2];
+    
+    VAR_COMPUTE SpotTilt=0;
 
 
     if(mac->Beam_Model == UPenn){
@@ -351,6 +353,8 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
 	  DivergenceY = Linear_Interpolation(ControlPoint->Energy, Energy1, Energy2, mac->Divergence2y[EnergyID], mac->Divergence2y[EnergyID+1]);
 	  CorrelationY = Linear_Interpolation(ControlPoint->Energy, Energy1, Energy2, mac->Correlation2y[EnergyID], mac->Correlation2y[EnergyID+1]);
 	}
+	
+	SpotTilt = Linear_Interpolation(ControlPoint->Energy, Energy1, Energy2, mac->SpotTilt[EnergyID], mac->SpotTilt[EnergyID+1]);
 
 	// Sample X direction
 	A[0][0] = SpotSizeX * SpotSizeX;
@@ -437,7 +441,7 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
     double rotation[3];
     rotation[0]= M_PI+atan(spot->Spot_Y/mac->mDistanceSMYToIsocenter);
     rotation[1]= -atan(spot->Spot_X/mac->mDistanceSMXToIsocenter);
-    rotation[2]=0.0;
+    rotation[2]= SpotTilt;
 
 
 

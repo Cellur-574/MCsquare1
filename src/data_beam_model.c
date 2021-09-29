@@ -211,6 +211,8 @@ int read_UPenn_BDL(char* machine_name, machine_parameters *mac){
 	mac->SpotSize2y = (VAR_DATA*)malloc(mac->Number_Energies * sizeof(VAR_DATA));
 	mac->Divergence2y = (VAR_DATA*)malloc(mac->Number_Energies * sizeof(VAR_DATA));
 	mac->Correlation2y = (VAR_DATA*)malloc(mac->Number_Energies * sizeof(VAR_DATA));
+	
+	mac->SpotTilt = (VAR_DATA*)malloc(mac->Number_Energies * sizeof(VAR_DATA));
 
 	fgets(read,500,file);
 	fgets(read,500,file);
@@ -348,6 +350,13 @@ int read_UPenn_BDL(char* machine_name, machine_parameters *mac){
 	    return 1;
 	  }
 	  mac->Correlation2y[i] = atof(read_token);
+	  
+	  read_token = strtok(NULL, " \t\r\n");
+	  if(!isFloat(read_token)){
+	    printf("\n Error: \"%s\" is not a valid value for SpotTilt in \"%s\"\n\n", read_token, machine_name);
+	    return 1;
+	  }
+	  mac->SpotTilt[i] = atof(read_token);
 	}
     }
 
@@ -585,6 +594,9 @@ void display_machine_parameters (machine_parameters *machine){
 
     printf("\n\nCorrelation 2 Y\n");
     for(i=0; i<machine->Number_Energies; i++) printf(" %f ", machine->Correlation2y[i]);
+    
+    printf("\n\Spot tilt\n");
+    for(i=0; i<machine->Number_Energies; i++) printf(" %f ", machine->SpotTilt[i]);
   }
 
   else if(machine->Beam_Model == Grevillot){
@@ -1104,6 +1116,8 @@ void Free_Machine_Parameters(machine_parameters *mac){
 	if(mac->SpotSize2y != NULL) free(mac->SpotSize2y);
 	if(mac->Divergence2y != NULL) free(mac->Divergence2y);
 	if(mac->Correlation2y != NULL) free(mac->Correlation2y);
+	
+	if(mac->SpotTilt != NULL) free(mac->SpotTilt);
   }
 
 }
