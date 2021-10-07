@@ -451,9 +451,10 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
     particle_position[2]=0.0;
 //printf("\nSample: init particle_position: [%.3f ; %.3f ; %.3f]", particle_position[0], particle_position[1], particle_position[2]);
 
+    rotateZ(rotation[2],particle_position);
     rotateX(rotation[0],particle_position);
     rotateY(rotation[1],particle_position);
-    rotateZ(rotation[2],particle_position);
+    
 
     particle_position[0] += spot->Spot_X*(mac->mDistanceSMXToIsocenter - mac->mDistanceSourcePatient)/mac->mDistanceSMXToIsocenter;
     particle_position[1] += spot->Spot_Y*(mac->mDistanceSMYToIsocenter - mac->mDistanceSourcePatient)/mac->mDistanceSMYToIsocenter;
@@ -464,18 +465,20 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
     double particle_direction[3];
     particle_direction[0]=tan(XTheta[1]);
     particle_direction[1]=tan(YPhi[1]);
+    
+    rotateZ(rotation[2],particle_direction);
+    
     particle_direction[2]=1.0;
-
+    
+    rotateX(rotation[0],particle_direction);
+    rotateY(rotation[1],particle_direction);
+    
+    
     double norm=sqrt(particle_direction[0]*particle_direction[0] + particle_direction[1]*particle_direction[1] + particle_direction[2]*particle_direction[2]);
 
     particle_direction[0]/=norm;
     particle_direction[1]/=norm;
     particle_direction[2]/=norm;
-    
-    rotateX(rotation[0],particle_direction);
-    rotateY(rotation[1],particle_direction);
-    rotateZ(rotation[2],particle_direction);
-    
 
 
     hadron->x = particle_position[0] / 10.0;
