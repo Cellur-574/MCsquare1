@@ -441,7 +441,7 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
     double rotation[3];
     rotation[0]= M_PI+atan(spot->Spot_Y/mac->mDistanceSMYToIsocenter);
     rotation[1]= -atan(spot->Spot_X/mac->mDistanceSMXToIsocenter);
-    rotation[2]= SpotTilt;
+    rotation[2]= -SpotTilt;
 
 
 
