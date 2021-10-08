@@ -352,11 +352,16 @@ int read_UPenn_BDL(char* machine_name, machine_parameters *mac){
 	  mac->Correlation2y[i] = atof(read_token);
 	  
 	  read_token = strtok(NULL, " \t\r\n");
-	  if(!isFloat(read_token)){
-	    printf("\n Error: \"%s\" is not a valid value for SpotTilt in \"%s\"\n\n", read_token, machine_name);
-	    return 1;
+	  
+	  if (read_token == NULL)
+	    mac->SpotTilt[i] = 0.0;
+	  else {
+	    if(!isFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for SpotTilt in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->SpotTilt[i] = atof(read_token);
 	  }
-	  mac->SpotTilt[i] = atof(read_token);
 	}
     }
 
