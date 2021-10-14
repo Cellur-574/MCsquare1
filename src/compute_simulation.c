@@ -503,7 +503,7 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
     #pragma omp barrier
     int k,p;
 
-    #pragma omp master
+    #pragma omp for
     for(k=0; k<Tot_scoring->Nbr_voxels; ++k){
       for(p=0; p<config->Num_Threads; ++p){
          Tot_scoring->dose[k] += ptr_dose_scoring[p][k];  
