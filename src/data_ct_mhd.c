@@ -71,38 +71,11 @@ DATA_CT *Read_CT_MHD(DATA_config *config){
   CT->material = (unsigned short int*)malloc(CT->Nbr_voxels * sizeof(unsigned short int));
 
   int i;
-
-  #pragma omp target teams distribute parallel for \
-  map(to: CT->Num_Materials_Data, CT->Conversion_HU_Material[0:CT->Num_Materials_Data], hu[0:CT->Nbr_voxels], CT->Conversion_Material_labels[0:CT->Num_Materials_Data], \
-  CT->Num_Density_Data, CT->Conversion_HU_Density[0:CT->Num_Density_Data], CT->Conversion_Densities[0:CT->Num_Density_Data])\
-  map(from: CT->material[0:CT->Nbr_voxels], CT->density[0:CT->Nbr_voxels])
+  #pragma omp parallel for private(i)
   for(i=0; i<CT->Nbr_voxels; i++){
-	//HU_to_Density_convertion but without call to it and no call to sub func
-	int index1 = -1, m, n = CT->Num_Density_Data;
-	while((n-index1) > 1){
-      m = (index1+n)/2;
-      if(CT->Conversion_HU_Density[m] < hu[i]) index1=m;
-      else n=m;
-    }
-    if(index1 <= 0) index1 = 0;
-    else if(index1 > CT->Num_Density_Data - 2) index1 = CT->Num_Density_Data - 2;
-
-    VAR_DATA density = (VAR_DATA) (((CT->Conversion_Densities[index1+1] - CT->Conversion_Densities[index1]) / (CT->Conversion_HU_Density[index1+1] - CT->Conversion_HU_Density[index1]))*(hu[i] - CT->Conversion_HU_Density[index1]) + CT->Conversion_Densities[index1]);
-    if(density <= 0) density = 1e-6;
-    CT->density[i] = density;
-	//HU_to_Material_convertion but without call to it
-	int index = -1, k, l = CT->Num_Materials_Data;
-	while((l-index) > 1){
-      k = (index+l)/2;
-      if(CT->Conversion_HU_Material[k] < hu[i]) index=k;
-      else l=k;
-    }
-	if(index <= 0) index = 0;
-	else if(index > CT->Num_Materials_Data - 1) index = CT->Num_Materials_Data - 1;
-
-    CT->material[i] = (unsigned short int) CT->Conversion_Material_labels[index];
+    CT->density[i] = (VAR_DATA)HU_to_Density_convertion(hu[i], CT);
+    CT->material[i] = (unsigned short int)HU_to_Material_convertion(hu[i], CT);
   }
-
 
   free(hu);
 
