@@ -14,8 +14,8 @@ ifdef COMSPEC
 else
   CC = icx
   SRC = $(wildcard src/*.c)
-  LIB = -D_GNU_SOURCE -fiopenmp -fopenmp-targets=spir64  -fsycl  -L${MKLROOT}/lib/intel64 -lmkl_sycl -lmkl_intel_ilp64 -lmkl_intel_thread -lmkl_core -liomp5 -lsycl -lOpenCL -lstdc++ -lpthread -lm -ldl
-  OPTIONS = -w -O3 -fiopenmp -fopenmp-targets=spir64  -DMKL_ILP64  -I"${MKLROOT}/include" 
+  LIB = -D_GNU_SOURCE -fiopenmp -fopenmp-targets=spir64 -L${MKLROOT}/lib/intel64 -lmkl_sycl -lmkl_intel_ilp64 -lmkl_intel_thread -lmkl_core -liomp5 -lsycl -lOpenCL -lstdc++ -lpthread -lm -ldl
+  OPTIONS = -x c -w -O3 -fiopenmp -fopenmp-targets=spir64  -DMKL_ILP64  -I"${MKLROOT}/include" 
   MIC_ENABLED = -mmic
   LIB_PATH =
 endif
