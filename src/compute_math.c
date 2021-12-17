@@ -11,6 +11,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 
 #include "include/compute_math.h"
+#include <stdio.h>
 
 
 void vector_floor(VAR_COMPUTE *v_vec, VAR_COMPUTE *v_result){

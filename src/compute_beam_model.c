@@ -305,7 +305,7 @@ void rotateZ (double angle, double vector[3])
 }
 
 
-void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_parameters *mac, ControlPoint_parameters *ControlPoint, spot_parameters *spot, VSLStreamStatePtr RNG_Stream)
+void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_parameters *mac, ControlPoint_parameters *ControlPoint, spot_parameters *spot, VSLStreamStatePtr RNG_Stream, unsigned int noSpotSize)
 {
    //here we need to sample particle parameters    
 
@@ -357,23 +357,46 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
 	SpotTilt = Linear_Interpolation(ControlPoint->Energy, Energy1, Energy2, mac->SpotTilt[EnergyID], mac->SpotTilt[EnergyID+1]);
 
 	// Sample X direction
-	A[0][0] = SpotSizeX * SpotSizeX;
-	A[1][1] = DivergenceX * DivergenceX;
-	A[0][1] = CorrelationX * SpotSizeX * DivergenceX;
-	A[1][0] = A[0][1];
-
-	diagonalize(A,sigmas,T);
+	if (noSpotSize) {
+	  T[0][0] = 1.0;
+	  T[1][1] = 1.0;
+	  T[0][1] = 0.0;
+	  T[1][0] = 0.0;
+	  
+	  sigmas[0] = 0.0;
+	  sigmas[1] = DivergenceX * DivergenceX;
+	} else {
+	  A[0][0] = SpotSizeX * SpotSizeX;
+	  A[1][1] = DivergenceX * DivergenceX;
+	  A[0][1] = CorrelationX * SpotSizeX * DivergenceX;
+	  A[1][0] = A[0][1];
+	  
+	  diagonalize(A,sigmas,T);
+	}
+	
 	sigmas[0]=sqrt(sigmas[0]);
 	sigmas[1]=sqrt(sigmas[1]);
 	deviates(T,sigmas,XTheta, RNG_Stream);
 
 	// Sample Y direction
-	A[0][0] = SpotSizeY * SpotSizeY;
-	A[1][1] = DivergenceY * DivergenceY;
-	A[0][1] = CorrelationY * SpotSizeY * DivergenceY;
-	A[1][0] = A[0][1];
-
-	diagonalize(A,sigmas,T);
+	if (noSpotSize) {
+	  T[0][0] = 1.0;
+	  T[1][1] = 1.0;
+	  T[0][1] = 0.0;
+	  T[1][0] = 0.0;
+	  
+	  sigmas[0] = 0.0;
+	  sigmas[1] = DivergenceY * DivergenceY;
+	  
+	} else {
+	  A[0][0] = SpotSizeY * SpotSizeY;
+	  A[1][1] = DivergenceY * DivergenceY;
+	  A[0][1] = CorrelationY * SpotSizeY * DivergenceY;
+	  A[1][0] = A[0][1];
+	  
+	  diagonalize(A,sigmas,T);
+	}
+  
 	sigmas[0]=sqrt(sigmas[0]);
 	sigmas[1]=sqrt(sigmas[1]);
 	deviates(T,sigmas,YPhi, RNG_Stream);
@@ -629,7 +652,7 @@ void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_
     v_ControlPoint_index[i] = Binary_Search(v_rnd[i], plan->fields[v_field_index[i]].ControlPoints_cumulative_PDF, plan->fields[v_field_index[i]].NumberOfControlPoints) + 1;
     v_spot_index[i] = Binary_Search(v_rnd[i], plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]].Spots_cumulative_PDF, plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]].NbOfScannedSpots) + 1;
     
-    Sample_particle (&New_hadrons[i], CT_Length, machine, &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]], &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]].spots[v_spot_index[i]], RNG_Stream);
+    Sample_particle (&New_hadrons[i], CT_Length, machine, &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]], &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]].spots[v_spot_index[i]], RNG_Stream, config->NoSpotSize);
 
     New_hadrons_field[i] = &plan->fields[v_field_index[i]];
     New_hadrons_layer[i] = &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]];

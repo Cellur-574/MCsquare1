@@ -15,7 +15,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 DATA_config_dictionary *Init_Config(DATA_config *config){
 
-  unsigned int Num_Config_Tags = 75;
+  unsigned int Num_Config_Tags = 76;
 
   DATA_config_dictionary *config_dictionary = (DATA_config_dictionary*) malloc(Num_Config_Tags * sizeof(DATA_config_dictionary));
 
@@ -94,6 +94,7 @@ DATA_config_dictionary *Init_Config(DATA_config *config){
   Add_bool_Config_element("Export_batch_dose", &config_dictionary[72], &config->Export_batch_dose, 1, 0);
   Add_ulong_Config_element("Max_Num_Primaries", &config_dictionary[73], &config->Max_Num_Primaries, 1, 0, 0, ULONG_MAX);
   Add_uint_Config_element("Max_Simulation_time", &config_dictionary[74], &config->Max_Simulation_time, 1, 0, 0, UINT_MAX);
+  Add_bool_Config_element("NoSpotSize", &config_dictionary[75], &config->NoSpotSize, 1, 0);
 
 
   return config_dictionary;

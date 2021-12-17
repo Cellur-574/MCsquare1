@@ -381,6 +381,7 @@ struct DATA_config{
 	unsigned int Score_LET;
 	unsigned int Score_Energy;
 	DATA_StructList *StructList;
+	unsigned int NoSpotSize;
 
 };
 
