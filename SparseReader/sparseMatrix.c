@@ -13,7 +13,7 @@ int freadSparseMCsquare(FILE *stream, const size_t NbrVoxels, const size_t NbrSp
     float xcoord, ycoord;
     size_t NbrBytesRead;
     
-    SparseMatrix *matrixTemp = gsl_spmatrix_float_alloc(NbrVoxels, NbrSpots);
+    SparseMatrix *matrixTemp = createSparseMatrix(NbrVoxels, NbrSpots, 40000, GSL_SPMATRIX_COO);
     
     for (int spot=0; spot<NbrSpots; spot++) {
         NbrBytesRead = fread(&NonZeroVoxels, sizeof(uint32_t), 1, stream);
@@ -43,7 +43,7 @@ int freadSparseMCsquare(FILE *stream, const size_t NbrVoxels, const size_t NbrSp
     }
     
     // TODO: block implementation
-    gsl_spmatrix_float_csr(matrix, matrixTemp);
+    //gsl_spmatrix_float_csr(matrix, matrixTemp);
     freeSparseMatrix(matrixTemp);
 }
 

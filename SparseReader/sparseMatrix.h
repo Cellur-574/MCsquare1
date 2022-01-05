@@ -1,14 +1,19 @@
 
-#ifndef H_SPARSE
-#define H_SPARSE
+#ifndef __SPARSE_MATRIX_H__
+#define __SPARSE_MATRIX_H__
 
 #include <stdlib.h>
 #include <gsl/gsl_spmatrix.h>
+#include <gsl/gsl_spblas.h>
+
+#include "gsl_spblas_float_dgemv.h"
 
 
 #ifndef USE_OMP
   #define SparseMatrix gsl_spmatrix_float
-  #define createSparseMatrix gsl_spmatrix_float_alloc
+  #define Vector gsl_vector
+  #define createVector gsl_vector_alloc
+  #define createSparseMatrix gsl_spmatrix_float_alloc_nzmax
   #define freeSparseMatrix gsl_spmatrix_float_free
   #define freadSparseMatrix gsl_spmatrix_float_fread
   #define fwriteSparseMatrix gsl_spmatrix_float_fwrite
@@ -18,14 +23,17 @@
   #define addSparseMatrix gsl_spmatrix_float_add
   #define scaleColumns gsl_spmatrix_float_scale_columns
   #define nnz gsl_spmatrix_nnz
-  #define multiplyWithVector gsl_spblas_dgemv
+  #define multiplyWithVector gsl_spblas_float_dgemv
 #else // USE_OMP
   typedef struct SparseMatrix{
     size_t NBlocks;
     gsl_spmatrix *blocks;
   } SparseMatrix;
-
-  SparseMatrix* createSparseMatrix(const size_t rows, const size_t columns);
+  
+  #define Vector gsl_vector
+  
+  #define createVector gsl_vector_alloc
+  SparseMatrix* createSparseMatrix(const size_t rows, const size_t columns, const size_t nzmax, const int sptype);
   void freeSparseMatrix(SparseMatrix *m);
   int freadSparseMatrix(FILE *stream, const SparseMatrix *m);
   int fwriteSparseMatrix(FILE *stream, const SparseMatrix *m);
@@ -40,5 +48,5 @@
 
 int freadSparseMCsquare(FILE *stream, const size_t NbrVoxels, const size_t NbrSpots, SparseMatrix *matrix);
 
-#endif // ! H_SPARSE
+#endif // ! __SPARSE_MATRIX_H__
 
