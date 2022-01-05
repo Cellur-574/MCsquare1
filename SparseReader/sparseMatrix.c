@@ -72,6 +72,9 @@ void setSparseVector(SparseMatrix *m, const size_t index, const SparseVector *v)
 void multiplyWithVector(const SparseMatrix *A, const float *x, float *y) {
   printf("(%lu, %lu) x %lu\n", A->m, A->n, A->n);
   
+  for (size_t r=0; r<A->m; r++)
+    y[r] = 0.0;
+  
   size_t col, i;
   //#pragma omp parallel for private(col, i) shared(A, x, y)
   for (col=0; col<A->n; col++) {
@@ -81,7 +84,7 @@ void multiplyWithVector(const SparseMatrix *A, const float *x, float *y) {
       if (matrixCol->indices[i] > A->m)
         fprintf(stderr, "Got index %lu for lenght %lu\n", matrixCol->indices[i], A->m);
       else
-        y[matrixCol->indices[i]] = matrixCol->values[i]*x[col];
+        y[matrixCol->indices[i]] += matrixCol->values[i]*x[col];
     }
   }
 }
