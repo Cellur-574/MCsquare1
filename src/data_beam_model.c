@@ -114,14 +114,37 @@ int read_UPenn_BDL(char* machine_name, machine_parameters *mac){
 
 	while(1){
 	  fgets(read,500,file);
+
+	  // remove comments
+	  char* find_comment = strchr(read,'#');
+	  if(find_comment != NULL) find_comment[0] = '\0';
+	  
 	  read_token = strtok(read, "= \t#\r\n");
 	  if(read_token == NULL) break;
+
 	  else if(strcmp(read_token, "RS_ID") == 0){
-	    read_token = strtok(NULL, "= \t#\r\n");
-	    if(read_token != NULL){
-		mac->RS_ID[current_RS] = (char*)malloc((strlen(read_token)+1) * sizeof(char));
-		strcpy(mac->RS_ID[current_RS], read_token); 
-	    }
+		read_token = strtok(NULL, "=\r\n");
+
+		char* find_quote = strchr(read_token, '"');
+
+		// string delimited with quotation marks "..."
+		if(find_quote != NULL){
+			char* string_start = find_quote+1;
+			char* string_stop = strchr(string_start, '"');
+			if(string_stop != NULL){
+				string_stop[0] = '\0';
+				mac->RS_ID[current_RS] = (char*)malloc((string_stop-string_start+1) * sizeof(char));
+				strcpy(mac->RS_ID[current_RS], string_start); 
+			}
+		}
+		// string delimited with blank spaces or tabs
+		else{
+			read_token = strtok(read_token, "= \t#\r\n");
+			if(read_token != NULL){
+		  		mac->RS_ID[current_RS] = (char*)malloc((strlen(read_token)+1) * sizeof(char));
+		  		strcpy(mac->RS_ID[current_RS], read_token); 
+			}
+		}
 	  }
 	  else if(strcmp(read_token, "RS_type") == 0){
 	    read_token = strtok(NULL, "= \t#\r\n");
