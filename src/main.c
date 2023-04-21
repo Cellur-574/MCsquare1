@@ -282,7 +282,7 @@ int main(int argc, char *argv[]){
     config.Current_Breathing_period = config.Breathing_period;
     for(a=0; a < plan->NumberOfFields; a++) config.Current_init_delivery_points[a] = 0.0;
 
-    Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields);
+    Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields, NULL);
 
     double time_end = omp_get_wtime();
     printf("Total computation time: %f s \n", (time_end-time_start));
@@ -367,11 +367,11 @@ int main(int argc, char *argv[]){
 	
 	if(config.Simu_4D_Mode == 1 && config.Dose_4D_Accumulation == 0){
 	  config.Simu_4D_Mode = 0;
-      Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields);
+      Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields, NULL);
 	  config.Simu_4D_Mode = 1;
 	}
 	else{
-	  Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields);
+	  Scenario_simulation(&config, material, ct, CT_phases, plan, &machine, Fields, NULL);
 	}
 	
     }

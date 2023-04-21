@@ -11,8 +11,9 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 
 #include "include/data_sparse.h"
+#include "include/sparseMat.h"
 
-void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *scoring, plan_parameters *plan, VAR_SCORING *data, VAR_SCORING threshold){
+void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *scoring, plan_parameters *plan, VAR_SCORING *data, VAR_SCORING threshold, void *resultData, unsigned int spotNb){
 
   char file_path[200];
   char file_header_name[200];
@@ -174,6 +175,8 @@ void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *sco
   float *value_array = (float*)malloc(scoring->GridSize[0]*scoring->GridSize[1]*scoring->GridSize[2] * sizeof(float));
   uint32_t FirstIndex, NumContinuousValues = 0;
 
+  sparseMatrix *mat = (sparseMatrix*) resultData;
+  
   for(i=1; i<=scoring->GridSize[2]; i++){
     for(j=1; j<=scoring->GridSize[1]; j++){
       for(k=1; k<=scoring->GridSize[0]; k++){
@@ -186,6 +189,9 @@ void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *sco
 	  fwrite(&NumContinuousValues, sizeof(uint32_t), 1, file_bin); // Number of continuous non-zero voxels
 	  fwrite(&FirstIndex, sizeof(uint32_t), 1, file_bin); // First 1D-index of the list of continuous voxels
 	  fwrite(value_array, sizeof(float)*NumContinuousValues, 1, file_bin); 	 // voxel values
+	  
+	  addCurrentColumn(mat, value_array, (I) FirstIndex, (I) NumContinuousValues, spotNb);
+	  
 	  NumContinuousValues = 0;
 	}
         index++;
@@ -197,6 +203,8 @@ void export_Sparse_image(char *file_name, DATA_config *config, DATA_Scoring *sco
 	  fwrite(&NumContinuousValues, sizeof(uint32_t), 1, file_bin); // Number of continuous non-zero voxels
 	  fwrite(&FirstIndex, sizeof(uint32_t), 1, file_bin); // First 1D-index of the list of continuous voxels
 	  fwrite(value_array, sizeof(float)*NumContinuousValues, 1, file_bin); 	 // voxel values
+	  
+	  addCurrentColumn(mat, value_array, (I) FirstIndex, (I) NumContinuousValues, spotNb);
   }
 
   free(value_array);

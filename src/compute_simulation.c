@@ -248,7 +248,7 @@ void Run_simulation(DATA_config *config, Materials *material, DATA_CT *ct, plan_
 	strcat(file_path, config->output_4D_suffix);
 	strcat(file_path, config->output_beams_suffix);
 	strcat(file_path, ".txt");
-	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.energy, config->Energy_Sparse_Threshold);
+	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.energy, config->Energy_Sparse_Threshold, NULL, 0);
   }
   if(export_results == 1 && config->Dose_ASCII_Output == 1){
 	strcpy(file_path, config->Output_Directory);
@@ -277,7 +277,7 @@ void Run_simulation(DATA_config *config, Materials *material, DATA_CT *ct, plan_
 	strcat(file_path, config->output_4D_suffix);
 	strcat(file_path, config->output_beams_suffix);
 	strcat(file_path, ".txt");
-	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.dose, config->Dose_Sparse_Threshold);
+	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.dose, config->Dose_Sparse_Threshold, NULL, 0);
   }
   if(export_results == 1 && config->LET_ASCII_Output == 1){
 	strcpy(file_path, config->Output_Directory);
@@ -306,7 +306,7 @@ void Run_simulation(DATA_config *config, Materials *material, DATA_CT *ct, plan_
 	strcat(file_path, config->output_4D_suffix);
 	strcat(file_path, config->output_beams_suffix);
 	strcat(file_path, ".txt");
-	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.LET, config->LET_Sparse_Threshold);
+	export_Sparse_image(file_path, config, &Tot_scoring, plan, Tot_scoring.LET, config->LET_Sparse_Threshold, NULL, 0);
   }
 
 

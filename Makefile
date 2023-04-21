@@ -32,7 +32,7 @@ FULL_VERSION = -DVERSION="\"Build date: $(BUILD_TIME)\nVersion: $(GIT_TAG)\nGit 
 default : MCsquare_linux
 
 all : MCsquare_linux MCsquare_linux_sse4 MCsquare_linux_avx MCsquare_linux_avx2 MCsquare_linux_avx512
-
+  
 MCsquare_linux : $(SRC)
 	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -o MCsquare_linux 
 
@@ -47,6 +47,12 @@ MCsquare_linux_avx2 : $(SRC)
 
 MCsquare_linux_avx512 : $(SRC)
 	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -static -m64 -xcore-avx512 -o MCsquare_linux_avx512
+
+
+
+lib :	$(SRC)
+	$(CC) $(SRC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -fPIC -static -static-intel -qopenmp-link=static -liomp5 -lpthread -lm -ldl -m64 -xcore-avx2 -c
+	$(CC) $(LIB) $(OPTIONS) $(LIB_PATH) $(FULL_VERSION) -fPIC -static -static-intel -qopenmp-link=static -m64 -xcore-avx2 -shared --liomp5 -lpthread -lm -ldl -o libMCsquare.so $(wildcard *.o)
 
 
 

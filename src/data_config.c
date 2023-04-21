@@ -351,7 +351,7 @@ int Parse_Config(DATA_config *config, char *file_name){
 	    return 1;
 	  }
 	  else if((unsigned)atoi(read_token) < config_dictionary[i].min_value.uint_value || (unsigned)atoi(read_token) > config_dictionary[i].max_value.uint_value){
-	    printf("\n Error: %s value must be between %u and %u in \"%s\"\n\n", config_dictionary[i].Tag, config_dictionary[i].min_value.uint_value, config_dictionary[i].max_value.uint_value, file_name);
+	    printf("\n Error: %s value must be between %u and %u in \"%s\". Value is %u\n\n", config_dictionary[i].Tag, config_dictionary[i].min_value.uint_value, config_dictionary[i].max_value.uint_value, file_name, (unsigned)atoi(read_token));
 	    fclose(file);
   	    free(config_dictionary);
 	    return 1;
@@ -391,7 +391,8 @@ int Parse_Config(DATA_config *config, char *file_name){
 	    return 1;
 	  }
 	  else if((VAR_DATA)atof(read_token) < config_dictionary[i].min_value.real_value || (VAR_DATA)atof(read_token) > config_dictionary[i].max_value.real_value){
-	    printf("\n Error: %s value must be between %f and %f in \"%s\"\n\n", config_dictionary[i].Tag, config_dictionary[i].min_value.real_value, config_dictionary[i].max_value.real_value, file_name);
+	    printf("\n Error: %s value must be between %f and %f in \"%s\". Value is %f\n\n", config_dictionary[i].Tag, config_dictionary[i].min_value.real_value, config_dictionary[i].max_value.real_value, file_name, (VAR_DATA)atof(read_token));
+	    display_config(config);
 	    fclose(file);
   	    free(config_dictionary);
 	    return 1;

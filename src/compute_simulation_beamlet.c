@@ -13,7 +13,7 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 #include "include/compute_simulation_beamlet.h"
 
 
-void Run_simulation_beamlet(DATA_config *config, Materials *material, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields){
+void Run_simulation_beamlet(DATA_config *config, Materials *material, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields, void* resultData){
 
   int spotID;
 
@@ -358,10 +358,10 @@ void Run_simulation_beamlet(DATA_config *config, Materials *material, DATA_CT **
 	          sprintf(config->output_beamlet_suffix, output_beamlet_suffix);
 	          sprintf(config->output_4D_suffix, output_4D_suffix);
 	          config->Current_4D_phase = a;
-	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.energy, config->Energy_Sparse_Threshold);
+	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.energy, config->Energy_Sparse_Threshold, NULL, 0);
 	        }
 	      }
-	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.energy, config->Energy_Sparse_Threshold);
+	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.energy, config->Energy_Sparse_Threshold, NULL, 0);
 	      
           }
 	  if(export_results == 1 && config->Dose_Sparse_Output == 1){
@@ -380,10 +380,10 @@ void Run_simulation_beamlet(DATA_config *config, Materials *material, DATA_CT **
 	          sprintf(config->output_beamlet_suffix, output_beamlet_suffix);
 	          sprintf(config->output_4D_suffix, output_4D_suffix);
 	          config->Current_4D_phase = a;
-	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.dose, config->Dose_Sparse_Threshold);
+	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.dose, config->Dose_Sparse_Threshold, NULL, 0);
 	        }
 	      }
-	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.dose, config->Dose_Sparse_Threshold);
+	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.dose, config->Dose_Sparse_Threshold, resultData, current_spot);
 	      
           }
 	  if(export_results == 1 && config->LET_Sparse_Output == 1){
@@ -402,10 +402,10 @@ void Run_simulation_beamlet(DATA_config *config, Materials *material, DATA_CT **
 	          sprintf(config->output_beamlet_suffix, output_beamlet_suffix);
 	          sprintf(config->output_4D_suffix, output_4D_suffix);
 	          config->Current_4D_phase = a;
-	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.LET, config->LET_Sparse_Threshold);
+	          export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.LET, config->LET_Sparse_Threshold, NULL, 0);
 	        }
 	      }
-	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.LET, config->LET_Sparse_Threshold);
+	      else export_Sparse_image(file_path, config, &Tot_scoring, Beamlet, Tot_scoring.LET, config->LET_Sparse_Threshold, NULL, 0);
 	      
           }
 

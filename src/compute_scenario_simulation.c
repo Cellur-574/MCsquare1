@@ -85,7 +85,7 @@ void Scenarios_selection_all(DATA_config *config, Materials *material, DATA_CT *
           fclose(file_hdl);
 
           // run simulation
-          Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
+          Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields, NULL);
           
         }
       }
@@ -157,7 +157,7 @@ void Scenarios_selection_reduced(DATA_config *config, Materials *material, DATA_
         fclose(file_hdl);
 
         // run simulation
-        Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
+        Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields, NULL);
           
       }
     }
@@ -276,7 +276,7 @@ void Scenarios_selection_random(DATA_config *config, Materials *material, DATA_C
       fprintf(file_hdl, "\n");
       fclose(file_hdl);
 
-      Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields);
+      Scenario_simulation(config, material, ct, CT_phases, plan, machine, Fields, NULL);
 
   }}
 
@@ -293,7 +293,7 @@ void Scenarios_selection_random(DATA_config *config, Materials *material, DATA_C
 
 
 
-void Scenario_simulation(DATA_config *config, Materials *material, DATA_CT *ct, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields){
+void Scenario_simulation(DATA_config *config, Materials *material, DATA_CT *ct, DATA_CT **CT_phases, plan_parameters *plan, machine_parameters *machine, DATA_4D_Fields *Fields, void* resultData){
 
   int a,f;
   int tmp_current_phase, tmp_num_phases;
@@ -302,8 +302,8 @@ void Scenario_simulation(DATA_config *config, Materials *material, DATA_CT *ct, 
   strcpy(config->output_beams_suffix, "");
 
   if(config->Beamlet_Mode == 1 && config->Beamlet_Parallelization == 1){	// Beamlet mode
-    if(config->Simu_4D_Mode == 0) Run_simulation_beamlet(config, material, &ct, plan, machine, Fields);
-    else Run_simulation_beamlet(config, material, CT_phases, plan, machine, Fields);
+    if(config->Simu_4D_Mode == 0) Run_simulation_beamlet(config, material, &ct, plan, machine, Fields, resultData);
+    else Run_simulation_beamlet(config, material, CT_phases, plan, machine, Fields, resultData);
   }
   else if(config->Beamlet_Mode == 1 && config->Beamlet_Parallelization == 0){
 
