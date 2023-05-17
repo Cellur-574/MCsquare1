@@ -34,6 +34,6 @@ linux-release:
     assets:
       links:
         - name: "MCsquare_linux"
-          url: "${PACKAGE_REGISTRY_URL}/${PACKAGE_VERSION}/artifacts/file/your_app.exe\"
+          url: "${PACKAGE_REGISTRY_URL}/${PACKAGE_VERSION}/artifacts/file/MCsquare_linux"
           filepath: "${MCSQUARE_LINUX}"
     
