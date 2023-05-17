@@ -3,7 +3,7 @@ variables:
   BINARY_ZIP: "${CI_COMMIT_TAG}.zip"
 
 before_script:
-    - sudo apt install zip
+    - apt install zip
     
 build:
   image: intel/oneapi-hpckit:latest
