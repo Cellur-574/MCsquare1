@@ -19,6 +19,8 @@ linux-release:
   script:
     - cd $CI_PROJECT_DIR
     - make all
+    - curl -L --output /usr/local/bin/release-cli "https://release-cli-downloads.s3.amazonaws.com/latest/release-cli-linux-amd64"
+    - chmod +x /usr/local/bin/release-cli
   release:
     name: "Release $CI_COMMIT_TAG"
     tag_name: '$CI_COMMIT_TAG'
