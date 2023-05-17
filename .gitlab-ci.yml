@@ -1,7 +1,5 @@
 
 variables:
-  PACKAGE_VERSION: "0.0.4"
-  PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/release/${PACKAGE_VERSION}"
   MCSQUARE_LINUX: "${CI_PROJECT_DIR}/MCsquare_linux"
   MCSQUARE_LINUX_SSE4: "${CI_PROJECT_DIR}/MCsquare_linux_sse4"
   MCSQUARE_LINUX_AVX: "${CI_PROJECT_DIR}/MCsquare_linux_avx"
@@ -16,8 +14,8 @@ build:
 
 linux-release:
   image: intel/oneapi-hpckit:latest
-  #rules:
-  #  - if: $CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG
   script:
     - cd $CI_PROJECT_DIR
     - make MCsquare_linux
