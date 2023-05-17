@@ -1,6 +1,6 @@
 
 variables:
-  PACKAGE_VERSION: "0.0.2"
+  PACKAGE_VERSION: "0.0.3"
   PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/release/${PACKAGE_VERSION}"
   MCSQUARE_LINUX: "${CI_PROJECT_DIR}/MCsquare_linux"
   MCSQUARE_LINUX_SSE4: "${CI_PROJECT_DIR}/MCsquare_linux_sse4"
@@ -35,5 +35,5 @@ linux-release:
     assets:
       links:
         - name: "MCsquare_linux"
-          url: "https://gitlab.com/${CI_PROJECT_ID}/-/jobs/${CI_JOB_ID}/artifacts/raw/MCsquare_linux"
+          url: "https://gitlab.com/openmcsquare/mcsquare/-/jobs/${CI_JOB_ID}/artifacts/raw/MCsquare_linux"
           
