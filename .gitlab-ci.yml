@@ -1,0 +1,5 @@
+
+build:
+  image: intel/oneapi-hpckit:latest
+  script:
+    - echo hello
