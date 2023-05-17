@@ -19,12 +19,16 @@ linux-release:
   script:
     - cd $CI_PROJECT_DIR
     - make all
-    - |
-      release-cli create --name "Release $CI_COMMIT_TAG" --tag-name $CI_COMMIT_TAG \
-        --assets-link "{\"name\":\"${MCSQUARE_LINUX}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${MCSQUARE_LINUX}\"}" \
-        --assets-link "{\"name\":\"${MCSQUARE_LINUX_AVX2}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${MCSQUARE_LINUX_AVX2}\"}" \
-        --assets-link "{\"name\":\"${MCSQUARE_LINUX_AVX512}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${MCSQUARE_LINUX_AVX512}\"}"
   release:
+    name: "Release $CI_COMMIT_TAG"
     tag_name: '$CI_COMMIT_TAG'
     description: '$CI_COMMIT_TAG'
+    assets:
+      links:
+        - name: 'MCSQUARE_LINUX'
+          url: "${PACKAGE_REGISTRY_URL}/MCSQUARE_LINUX\"
+          filepath: "${MCSQUARE_LINUX}"
+        - name: 'MCSQUARE_LINUX_AVX2'
+          url: "${PACKAGE_REGISTRY_URL}/MCSQUARE_LINUX_AVX2\"
+          filepath: "${MCSQUARE_LINUX_AVX2}"
     
