@@ -25,10 +25,10 @@ linux-release:
     description: '$CI_COMMIT_TAG'
     assets:
       links:
-        - name: 'MCsquare_linux'
-          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux\"
+        - name: "MCsquare_linux"
+          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux"
           filepath: "${MCSQUARE_LINUX}"
-        - name: 'MCsquare_linux_avx2'
-          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux_avx2\"
+        - name: "MCsquare_linux_avx2"
+          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux_avx2"
           filepath: "${MCSQUARE_LINUX_AVX2}"
     
