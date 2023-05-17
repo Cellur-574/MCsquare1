@@ -35,6 +35,5 @@ linux-release:
     assets:
       links:
         - name: "MCsquare_linux"
-          url: "https://gitlab.com/openmcsquare/MCsquare/-/artifacts/file/${PACKAGE_VERSION}/MCsquare_linux"
-          filepath: "${MCSQUARE_LINUX}"
-    
+          url: "https://gitlab.com/${CI_PROJECT_ID}/-/jobs/${CI_JOB_ID}/artifacts/raw/MCsquare_linux"
+          
