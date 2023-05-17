@@ -2,4 +2,5 @@
 build:
   image: intel/oneapi-hpckit:latest
   script:
-    - echo hello
+    - cd $CI_PROJECT_DIR
+    - make all
