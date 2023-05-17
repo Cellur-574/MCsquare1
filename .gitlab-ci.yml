@@ -12,7 +12,7 @@ build:
   image: intel/oneapi-hpckit:latest
   script:
     - cd $CI_PROJECT_DIR
-    - make all
+    #- make all
 
 linux-release:
   image: intel/oneapi-hpckit:latest
@@ -20,9 +20,13 @@ linux-release:
   #  - if: $CI_COMMIT_TAG
   script:
     - cd $CI_PROJECT_DIR
-    - make all
-    - curl -L --output /usr/local/bin/release-cli "https://release-cli-downloads.s3.amazonaws.com/latest/release-cli-linux-amd64"
+    - make MCsquare_linux
     - chmod +x /usr/local/bin/release-cli
+  artifacts:
+    paths:
+      - ${MCSQUARE_LINUX}
+    expire_in: never
+    
   release:
     name: "Release $CI_COMMIT_TAG"
     tag_name: ${PACKAGE_VERSION}
@@ -30,9 +34,6 @@ linux-release:
     assets:
       links:
         - name: "MCsquare_linux"
-          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux"
+          url: "${PACKAGE_REGISTRY_URL}/${PACKAGE_VERSION}/artifacts/file/MCsquare_linux"
           filepath: "${MCSQUARE_LINUX}"
-        - name: "MCsquare_linux_avx2"
-          url: "${PACKAGE_REGISTRY_URL}/MCsquare_linux_avx2"
-          filepath: "${MCSQUARE_LINUX_AVX2}"
     
