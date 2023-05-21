@@ -11,7 +11,7 @@ build:
   script:
     - cd $CI_PROJECT_DIR
     - make MCsquare_linux
-    - ./MCSQUARE_LINUX -v
+    - ./MCsquare_linux -v
   artifacts:
     paths:
       - ${MCSQUARE_LINUX}
