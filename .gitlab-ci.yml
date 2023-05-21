@@ -10,7 +10,11 @@ build:
   image: intel/oneapi-hpckit:latest
   script:
     - cd $CI_PROJECT_DIR
-    #- make all
+    - make MCsquare_linux
+    - ./MCSQUARE_LINUX -v
+  artifacts:
+    paths:
+      - ${MCSQUARE_LINUX}
 
 linux-release:
   image: intel/oneapi-hpckit:latest
@@ -18,7 +22,7 @@ linux-release:
     - if: $CI_COMMIT_TAG
   script:
     - cd $CI_PROJECT_DIR
-    - make MCsquare_linux
+    #- make MCsquare_linux
     - curl -L --output /usr/local/bin/release-cli "https://release-cli-downloads.s3.amazonaws.com/latest/release-cli-linux-amd64"
     - chmod +x /usr/local/bin/release-cli
   artifacts:
