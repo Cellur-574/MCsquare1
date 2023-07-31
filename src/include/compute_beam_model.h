@@ -40,6 +40,7 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
 void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_parameters *field);
 void Transport_to_CT(Hadron_buffer *hadron, VAR_DATA CT_Length[3], DATA_config *config);
 void Transport_to_RangeShifter(Hadron_buffer *hadron, ControlPoint_parameters **layer_data, int Nbr_hadrons);
+void Generate_SimpleBeam_particle(Hadron_buffer *hadron, DATA_CT *ct, machine_parameters *machine, DATA_config *config, VSLStreamStatePtr RNG_Stream);
 void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_Length[3], plan_parameters *plan, machine_parameters *machine, VSLStreamStatePtr RNG_Stream, DATA_config *config, Materials *material);
 plan_parameters* Init_single_spot_plan(plan_parameters *Plan);
 void Select_spot(plan_parameters *Plan, plan_parameters *Beamlet, int FieldID, int ControlPointID, int SpotID);

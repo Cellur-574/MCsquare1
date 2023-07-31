@@ -54,7 +54,7 @@ enum RangeShifter_type{
 	binary,
 	analog,
 	empty
-} ;
+};
 
 typedef struct field_parameters field_parameters;
 struct field_parameters
@@ -90,8 +90,9 @@ struct plan_parameters
 
 enum Beam_Model_type{
 	Grevillot,
-	UPenn
-} ;
+	UPenn,
+    SimpleBeamModel
+};
 
 typedef struct machine_parameters machine_parameters;
 struct machine_parameters
@@ -154,6 +155,19 @@ struct machine_parameters
     VAR_DATA *SpotSize2y;
     VAR_DATA *Divergence2y;
     VAR_DATA *Correlation2y;
+
+
+    // Simple beam model
+    VAR_DATA simple_energy; // Beam energy in [MeV]
+    VAR_DATA simple_energy_spread; // std of particle energy in [% of beam energy]
+    VAR_DATA simple_size; // std of particle position in [mm]
+    VAR_DATA simple_dist_nozzle_iso; // distance between nozzle exit and isocenter in [mm]
+    VAR_DATA simple_gantry_angle; // gantry angle in [deg]
+    VAR_DATA simple_couch_angle; // couch angle in [deg]
+    // isocenter coordinates in the CT frame of reference in [mm]
+    VAR_DATA simple_iso_x;
+    VAR_DATA simple_iso_y;
+    VAR_DATA simple_iso_z;
 };
 
 
@@ -162,6 +176,7 @@ struct machine_parameters
 
 
 int read_machine_parameters(char* machine_name, machine_parameters *mac);
+int read_SimpleBeamModel(char* machine_name, machine_parameters *mac);
 int read_UPenn_BDL(char* machine_name, machine_parameters *mac);
 int read_Grevillot_BDL(char* machine_name, machine_parameters *mac);
 void display_machine_parameters(machine_parameters *machine);

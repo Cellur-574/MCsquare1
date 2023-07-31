@@ -598,6 +598,60 @@ void Transport_to_RangeShifter(Hadron_buffer *hadron, ControlPoint_parameters **
 }
 
 
+void Generate_SimpleBeam_particle(Hadron_buffer *hadron, DATA_CT *ct, machine_parameters *machine, DATA_config *config, VSLStreamStatePtr RNG_Stream){
+    // 1. sample particle
+    // compute initial particle energy
+    hadron->T = single_rand_normal(RNG_Stream, machine->simple_energy, machine->simple_energy_spread*machine->simple_energy/100);
+
+    // compute initial position in Beam-Eye-View (in mm)
+    double BEV_pos_x = single_rand_normal(RNG_Stream, 0., machine->simple_size);
+    double BEV_pos_y = single_rand_normal(RNG_Stream, 0., machine->simple_size);
+
+    // convert from BEV to dicom CT reference frame
+    // at gantry angle = 0 deg, beam is going along y axis:
+    double pos[3] = {BEV_pos_x, 0., BEV_pos_y};
+    double dir[3] = {0., 1., 0.};
+
+    // apply gantry rotation
+    rotateZ(machine->simple_gantry_angle * M_PI / 180., pos);
+    rotateZ(machine->simple_gantry_angle * M_PI / 180., dir);
+
+    // apply couch rotation
+    rotateY(machine->simple_couch_angle * M_PI / 180., pos);
+    rotateY(machine->simple_couch_angle * M_PI / 180., dir);
+
+    // move to isocenter
+    hadron->x = pos[0] + machine->simple_iso_x - 10.*ct->Origin[0];
+    hadron->y = pos[1] + machine->simple_iso_y - 10.*ct->Origin[1];
+    hadron->z = pos[2] + machine->simple_iso_z - 10.*ct->Origin[2];
+
+    // set direction
+    hadron->u = dir[0];
+    hadron->v = dir[1];
+    hadron->w = dir[2];
+
+    // translate to source (nozzle exit)
+    hadron->x -= hadron->u * machine->simple_dist_nozzle_iso;
+    hadron->y -= hadron->v * machine->simple_dist_nozzle_iso;
+    hadron->z -= hadron->w * machine->simple_dist_nozzle_iso;
+
+    // convert to MCsquare units
+    hadron->x /= 10.; // mm -> cm
+    hadron->y /= 10.; // mm -> cm
+    hadron->z /= 10.; // mm -> cm
+    hadron->T *= 1e6; // MeV -> eV
+
+    // set initial values for other parameters
+    hadron->charge = +1;
+    hadron->mass = 1;
+    hadron->M = 1;
+    hadron->type = Proton;
+
+    // 2. move particle to CT
+    Transport_to_CT(hadron, ct->Length, config);
+}
+
+
 void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_Length[3], plan_parameters *plan, machine_parameters *machine, VSLStreamStatePtr RNG_Stream, DATA_config *config, Materials *material){
 
   ALIGNED_(64) VAR_COMPUTE v_rnd[VLENGTH];

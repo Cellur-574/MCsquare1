@@ -407,7 +407,7 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
     // Init particle stacks
     Hadron hadron;
     Init_particles(&hadron);
-    Hadron_buffer HadronToSimulate[150];
+    Hadron_buffer HadronToSimulate[150], hadron_tmp;
     int Nbr_HadronToSimulate = 0;
 
     // variables
@@ -432,15 +432,25 @@ unsigned long Simulation_loop(DATA_config *config, Materials *material, DATA_CT 
 	  }
 
 	  else if(Num_simulated_primaries < Num_primaries){
-	    #pragma omp atomic
-	    Num_simulated_primaries += VLENGTH;
 
 	    //Generate_particle(&hadron, i, BeamPOSx, BeamPOSy, BeamPOSz, PEnergy*UMeV);
-	    Generate_PBS_particle(HadronToSimulate, &Nbr_HadronToSimulate, ct->Length, plan, machine, RNDstream, config, material);
-	    if(Nbr_HadronToSimulate > 0){
-	      Nbr_HadronToSimulate -= 1;
-	      Insert_particle(&hadron, i, &HadronToSimulate[Nbr_HadronToSimulate]);
-	    }
+      if(machine->Beam_Model == SimpleBeamModel){
+	      #pragma omp atomic
+	      Num_simulated_primaries += 1;
+        
+        Generate_SimpleBeam_particle(&hadron_tmp, ct, machine, config, RNDstream);
+        if(hadron_tmp.type != Unknown) Insert_particle(&hadron, i, &hadron_tmp);
+      }
+      else{
+	      #pragma omp atomic
+	      Num_simulated_primaries += VLENGTH;
+
+        Generate_PBS_particle(HadronToSimulate, &Nbr_HadronToSimulate, ct->Length, plan, machine, RNDstream, config, material);
+        if(Nbr_HadronToSimulate > 0){
+          Nbr_HadronToSimulate -= 1;
+          Insert_particle(&hadron, i, &HadronToSimulate[Nbr_HadronToSimulate]);
+        }
+      }
 	  }
 
 	  else{

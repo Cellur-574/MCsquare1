@@ -14,6 +14,8 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 int Init_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, Materials *material, DATA_config *config){
 
+  if(machine->Beam_Model == SimpleBeamModel) return 0;
+
   int i, j, r, RS_beam_enabled = 0, RS_layer_enabled = 0;
   double SPR = 1.0;
 
@@ -63,6 +65,8 @@ int Init_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, M
 
 
 void Display_RangeShifter_Data(plan_parameters *plan, machine_parameters *machine, Materials *material){
+
+  if(machine->Beam_Model == SimpleBeamModel) return;
 
   int i, j, r, AlwaysIN, AlwaysOUT, FixedPosition, FixedWET;
   double FirstPosition, FirstWET, FirstThickness;

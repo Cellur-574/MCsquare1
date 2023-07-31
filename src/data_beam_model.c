@@ -15,37 +15,147 @@ The MCsquare software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
 
 int read_machine_parameters(char* machine_name, machine_parameters *mac){
 
-    char tmp [256];
-    FILE *machine;
-    machine=fopen(machine_name,"r");
+  char tmp [256];
+  FILE *machine;
+  machine=fopen(machine_name,"r");
 
-    if (machine==NULL)
-    {
-	printf("unable to open machine parameters\n");
-	return 1;
+  if (machine==NULL){
+	  printf("unable to open machine parameters\n");
+	  return 1;
+  }
+
+  fgets(tmp,256,machine);
+  fclose(machine);
+
+  mac->RS_number = 0;
+
+  int error;
+
+  if(strcmp(tmp, "--UPenn beam model (double gaussian)--\n") == 0 || strcmp(tmp, "--Lookup table BDL format--\n") == 0){
+		//printf("\n Upenn beam model\n");
+		mac->Beam_Model = UPenn;
+		error = read_UPenn_BDL(machine_name, mac);
+		if(error != 0) return 1;
+  }
+	else if(strcmp(tmp, "--Simple beam format--\n") == 0){
+		printf("\n\nSimple beam model\n\n");
+		mac->Beam_Model = SimpleBeamModel;
+		error = read_SimpleBeamModel(machine_name, mac);
+		if(error != 0) return 1;
+	}
+  else{
+		mac->Beam_Model = Grevillot;
+		error = read_Grevillot_BDL(machine_name, mac);
+		if(error != 0) return 1;
+  }
+
+  return 0;
+
+}
+
+
+int read_SimpleBeamModel(char* machine_name, machine_parameters *mac){
+	
+  char read[500], *read_token;
+
+  FILE *file = fopen(machine_name,"r");
+  if(file == NULL){
+	  printf("Error: Unable to open \"%s\".\n", machine_name);
+	  return 1;
+  }
+
+  while (fgets(read, 500, file) != NULL){
+
+    // remove comments
+    if(read[0] == '#' || read[0] == '\n') continue;
+
+    if(strcmp(read, "Beam energy\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Beam energy in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_energy = atof(read_token);
+    }
+    
+    else if(strcmp(read, "Beam energy spread\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Beam energy spread in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_energy_spread = atof(read_token);
+    }
+    
+    else if(strcmp(read, "Beam size\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Beam size in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_size = atof(read_token);
+    }
+    
+    else if(strcmp(read, "Nozzle exit to Isocenter distance\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Nozzle exit to Isocenter distance in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_dist_nozzle_iso = atof(read_token);
+    }
+    
+    else if(strcmp(read, "Gantry angle\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Gantry angle in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_gantry_angle = atof(read_token);
+    }
+    
+    else if(strcmp(read, "Couch angle\n") == 0){
+	    fgets(read,500,file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(read_token == NULL || !isUnsignedFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Couch angle in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    mac->simple_couch_angle = atof(read_token);
     }
 
-    fgets(tmp,256,machine);
-    fclose(machine);
+    else if(strcmp(read, "Isocenter coordinates") == 0){
+	    fgets(read, 500, file);
+	    read_token = strtok(read, " \t\r\n");
+	    if(!isFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Isocenter coordinates in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    else mac->simple_iso_x = atof(read_token);
+	    read_token = strtok(NULL, " \t\r\n");
+	    if(!isFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Isocenter coordinates in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    else mac->simple_iso_y = atof(read_token);
+	    read_token = strtok(NULL, " \t\r\n");
+	    if(!isFloat(read_token)){
+	      printf("\n Error: \"%s\" is not a valid value for Isocenter coordinates in \"%s\"\n\n", read_token, machine_name);
+	      return 1;
+	    }
+	    else mac->simple_iso_z = atof(read_token);
+	}
 
-    mac->RS_number = 0;
+  }
 
-    int error;
+  fclose(file);
 
-    if(strcmp(tmp, "--UPenn beam model (double gaussian)--\n") == 0 || strcmp(tmp, "--Lookup table BDL format--\n") == 0){
-	//printf("\n Upenn beam model\n");
-	mac->Beam_Model = UPenn;
-	error = read_UPenn_BDL(machine_name, mac);
-	if(error != 0) return 1;
-    }
-    else{
-	mac->Beam_Model = Grevillot;
-	error = read_Grevillot_BDL(machine_name, mac);
-	if(error != 0) return 1;
-    }
-
-    return 0;
-
+  return 0;
 }
 
 
@@ -640,6 +750,20 @@ void display_machine_parameters (machine_parameters *machine){
 plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, machine_parameters *machine)
  {
 
+    if(machine->Beam_Model == SimpleBeamModel){
+      plan_parameters *plan = (plan_parameters*)malloc(sizeof(plan_parameters));
+      plan->fields = NULL;
+      plan->Fields_cumulative_PDF = NULL;
+      plan->FieldsID = NULL;
+      strcpy(plan->PlanName, "Simple beam");
+      plan->NumberOfFractions = 1;
+      plan->FractionID = 0;
+      plan->NumberOfFields = 1;
+      plan->TotalMetersetWeightOfAllFields = 0;
+	  plan->normalization_factor = 1.0;
+      return plan;
+    }
+
     char read[500], *read_token;
     int i, j, k, l, r;
     double cumulative_weight = 0;
@@ -1056,23 +1180,25 @@ void Free_Plan_Parameters(plan_parameters *plan){
 
   if (plan == NULL) return;
 
-  int i, j;
-  for(i=0; i < plan->NumberOfFields; i++){
-
-    for(j=0; j < plan->fields[i].NumberOfControlPoints; j++){
-
-      if(plan->fields[i].ControlPoints[j].spots != NULL) free(plan->fields[i].ControlPoints[j].spots);
-      if(plan->fields[i].ControlPoints[j].Spots_cumulative_PDF != NULL) free(plan->fields[i].ControlPoints[j].Spots_cumulative_PDF);
-    }
-    if(plan->fields[i].ControlPoints != NULL) free(plan->fields[i].ControlPoints);
-    if(plan->fields[i].ControlPoints_cumulative_PDF != NULL) free(plan->fields[i].ControlPoints_cumulative_PDF);
-  }
-
-  if(plan->fields != NULL) free(plan->fields);
-
   if(plan->Fields_cumulative_PDF != NULL) free(plan->Fields_cumulative_PDF);
 
   if(plan->FieldsID != NULL) free(plan->FieldsID);
+
+  if(plan->fields != NULL) {
+	int i, j;
+	for(i=0; i < plan->NumberOfFields; i++){
+
+		for(j=0; j < plan->fields[i].NumberOfControlPoints; j++){
+
+		if(plan->fields[i].ControlPoints[j].spots != NULL) free(plan->fields[i].ControlPoints[j].spots);
+		if(plan->fields[i].ControlPoints[j].Spots_cumulative_PDF != NULL) free(plan->fields[i].ControlPoints[j].Spots_cumulative_PDF);
+		}
+		if(plan->fields[i].ControlPoints != NULL) free(plan->fields[i].ControlPoints);
+		if(plan->fields[i].ControlPoints_cumulative_PDF != NULL) free(plan->fields[i].ControlPoints_cumulative_PDF);
+	}
+
+	free(plan->fields);
+  }
 
   free(plan);
 

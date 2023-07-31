@@ -181,6 +181,7 @@ int main(int argc, char *argv[]){
     return 1;
   }
 
+  // Import beam model
   machine_parameters machine;
   error = read_machine_parameters(config.BDL_machine, &machine);
   if(error != 0) return 1;
@@ -405,11 +406,10 @@ int main(int argc, char *argv[]){
   // Clean Memory
   //////////////////////
 
-
   if(config.Simu_4D_Mode == 0) Free_CT_DATA(ct);
   else{
-	Free_4DCT(CT_phases, config.Num_4DCT_phases);
-	if(config.Dose_4D_Accumulation == 1 || config.Create_4DCT_from_Ref == 1) Free_4D_Fields(Fields);
+    Free_4DCT(CT_phases, config.Num_4DCT_phases);
+    if(config.Dose_4D_Accumulation == 1 || config.Create_4DCT_from_Ref == 1) Free_4D_Fields(Fields);
   }
   Free_Materials_DATA(material, config.Num_Materials);
   Free_Plan_Parameters(plan);
