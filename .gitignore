@@ -2,3 +2,4 @@
 *.dll
 *.mak
 .vscode
+settings.json
