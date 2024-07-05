@@ -496,17 +496,22 @@ void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_para
 
 
 
-void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_parameters *field){
+void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_parameters *field, spot_parameters *spot){
     
     //---- we need now to express all particles properties to values consistent with MCsquare
     //---- after that, we express all variables in CT reference frame, which is used in MCsquare
+
+    // take gantry angle from spot data for arc simulations or from field for regular simulations
+    double GantryAngle;
+    if(spot->Spot_GantryAngle != -1) GantryAngle = spot->Spot_GantryAngle;
+    else GantryAngle = field->GantryAngle;
 
     double particle_position[3];
     particle_position[0] = hadron->x;
     particle_position[1] = hadron->y;
     particle_position[2] = hadron->z;
 
-    rotateY(field->GantryAngle, particle_position);
+    rotateY(GantryAngle, particle_position);
     rotateZ(-field->PatientSupportAngle, particle_position);
 
     // Beam model: XYZ (mm)
@@ -522,7 +527,7 @@ void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_param
     particle_direction[1] = hadron->v;
     particle_direction[2] = hadron->w;
 
-    rotateY(field->GantryAngle, particle_direction);
+    rotateY(GantryAngle, particle_direction);
     rotateZ(-field->PatientSupportAngle, particle_direction);
 
     // Beam model: XYZ (mm)
@@ -613,6 +618,7 @@ void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_
   Hadron_buffer New_hadrons[100];
   field_parameters *New_hadrons_field[100];
   ControlPoint_parameters *New_hadrons_layer[100];
+  spot_parameters *New_hadrons_spot[100];
   int Nbr_New_hadrons = VLENGTH;
 
   int use_RS = 0;
@@ -628,13 +634,15 @@ void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_
 
     New_hadrons_field[i] = &plan->fields[v_field_index[i]];
     New_hadrons_layer[i] = &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]];
+    New_hadrons_spot[i] = &plan->fields[v_field_index[i]].ControlPoints[v_ControlPoint_index[i]].spots[v_spot_index[i]];
+    
     if(New_hadrons_layer[i]->RS_setting == RS_IN && New_hadrons_layer[i]->RS_WET > 0) use_RS = 1;
   }
 
   // Range shifter simulation
   if(use_RS == 1){
     Transport_to_RangeShifter(New_hadrons, New_hadrons_layer, Nbr_New_hadrons);
-    Simulate_RangeShifter(New_hadrons, New_hadrons_layer, New_hadrons_field, &Nbr_New_hadrons, config, machine, material, RNG_Stream);
+    Simulate_RangeShifter(New_hadrons, New_hadrons_spot, New_hadrons_layer, New_hadrons_field, &Nbr_New_hadrons, config, machine, material, RNG_Stream);
   }
 
   // Convert BEV to CT reference frame, simulate setup uncertainties, and translate all particles to CT
@@ -645,7 +653,7 @@ void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_
 
 //printf("\nAfterSim: init: [%.3f ; %.3f ; %.3f]", New_hadrons[i].x, New_hadrons[i].y, New_hadrons[i].z);
 //printf("\nAfterSim: direction BEV: [%.3f ; %.3f ; %.3f]", New_hadrons[i].u, New_hadrons[i].v, New_hadrons[i].w);
-    BEV_to_CT_frame(&New_hadrons[i], machine, New_hadrons_field[i]);
+    BEV_to_CT_frame(&New_hadrons[i], machine, New_hadrons_field[i], New_hadrons_spot[i]);
 //printf("\nAfterSim: BEV to CT: [%.3f ; %.3f ; %.3f]", New_hadrons[i].x, New_hadrons[i].y, New_hadrons[i].z);
 //printf("\nAfterSim: direction CT: [%.3f ; %.3f ; %.3f]", New_hadrons[i].u, New_hadrons[i].v, New_hadrons[i].w);
 
@@ -730,6 +738,7 @@ void Select_spot(plan_parameters *Plan, plan_parameters *Beamlet, int FieldID, i
   Beamlet->fields[0].ControlPoints[0].spots[0].Spot_Y = Plan->fields[FieldID].ControlPoints[ControlPointID].spots[SpotID].Spot_Y;
   Beamlet->fields[0].ControlPoints[0].spots[0].Spot_Weight = Plan->fields[FieldID].ControlPoints[ControlPointID].spots[SpotID].Spot_Weight;
   Beamlet->fields[0].ControlPoints[0].spots[0].Spot_Time = Plan->fields[FieldID].ControlPoints[ControlPointID].spots[SpotID].Spot_Time;
+  Beamlet->fields[0].ControlPoints[0].spots[0].Spot_GantryAngle = Plan->fields[FieldID].ControlPoints[ControlPointID].spots[SpotID].Spot_GantryAngle;
 
   return;
 }
@@ -782,6 +791,7 @@ plan_parameters* Select_beam(plan_parameters *Plan, int Beam){
       beam_plan->fields[0].ControlPoints[j].spots[k].Spot_X = Plan->fields[Beam].ControlPoints[j].spots[k].Spot_X;
       beam_plan->fields[0].ControlPoints[j].spots[k].Spot_Y = Plan->fields[Beam].ControlPoints[j].spots[k].Spot_Y;
       beam_plan->fields[0].ControlPoints[j].spots[k].Spot_Time = Plan->fields[Beam].ControlPoints[j].spots[k].Spot_Time;
+      beam_plan->fields[0].ControlPoints[j].spots[k].Spot_GantryAngle = Plan->fields[Beam].ControlPoints[j].spots[k].Spot_GantryAngle;
       beam_plan->fields[0].ControlPoints[j].spots[k].Spot_Weight = Plan->fields[Beam].ControlPoints[j].spots[k].Spot_Weight;
 
       cumulative_weight += beam_plan->fields[0].ControlPoints[j].spots[k].Spot_Weight;

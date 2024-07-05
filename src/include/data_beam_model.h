@@ -26,6 +26,7 @@ struct spot_parameters
     double Spot_Y;
     double Spot_Weight;
     double Spot_Time;
+    double Spot_GantryAngle; // gantry angle defined per spot for Arc simulation
 };
 
 enum RangeShifter_setting{

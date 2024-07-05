@@ -141,6 +141,7 @@ plan_parameters* Spot_Sorting(DATA_config *config, int phase, plan_parameters *P
         partial_plan->fields[i].ControlPoints[j].spots[k].Spot_X = Plan->fields[i].ControlPoints[j].spots[k].Spot_X;
         partial_plan->fields[i].ControlPoints[j].spots[k].Spot_Y = Plan->fields[i].ControlPoints[j].spots[k].Spot_Y;
         partial_plan->fields[i].ControlPoints[j].spots[k].Spot_Time = Plan->fields[i].ControlPoints[j].spots[k].Spot_Time;
+        partial_plan->fields[i].ControlPoints[j].spots[k].Spot_GantryAngle = Plan->fields[i].ControlPoints[j].spots[k].Spot_GantryAngle;
 
         SpotPhase = fmod(floor((Plan->fields[i].ControlPoints[j].spots[k].Spot_Time + InitTime) / PhaseDuration), config->Num_4DCT_phases);
         if(SpotPhase == phase) partial_plan->fields[i].ControlPoints[j].spots[k].Spot_Weight = Plan->fields[i].ControlPoints[j].spots[k].Spot_Weight;

@@ -37,7 +37,7 @@ void rotateX (double angle, double vector[3]);
 void rotateY (double angle, double vector[3]);
 void rotateZ (double angle, double vector[3]);
 void Sample_particle (Hadron_buffer *hadron, VAR_DATA CT_Length[3], machine_parameters *mac, ControlPoint_parameters *ControlPoint, spot_parameters *spot, VSLStreamStatePtr RNG_Stream);
-void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_parameters *field);
+void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_parameters *field, spot_parameters *spot);
 void Transport_to_CT(Hadron_buffer *hadron, VAR_DATA CT_Length[3], DATA_config *config);
 void Transport_to_RangeShifter(Hadron_buffer *hadron, ControlPoint_parameters **layer_data, int Nbr_hadrons);
 void Generate_PBS_particle(Hadron_buffer *hadron, int *Nbr_hadrons, VAR_DATA CT_Length[3], plan_parameters *plan, machine_parameters *machine, VSLStreamStatePtr RNG_Stream, DATA_config *config, Materials *material);

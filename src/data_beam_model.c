@@ -968,6 +968,8 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 			  plan->fields[l].ControlPoints[j].Spots_cumulative_PDF[k] = cumulative_weight;
 			  config->TotalNbrSpots++;
 			}
+
+			// 4th parameter is spot timing for dynamic delivery simulations (optional param)
 			read_token = strtok(NULL, " \t\r\n");
 			if(read_token != NULL){
 			  if(!isFloat(read_token)){
@@ -975,6 +977,18 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 			    plan->fields[l].ControlPoints[j].spots[k].Spot_Time = 0;
 	    	  	  }
 			  else plan->fields[l].ControlPoints[j].spots[k].Spot_Time = atof(read_token);
+
+			  // 5th spot parameter is gantry angle for arc simulation (optional param)
+			  read_token = strtok(NULL, " \t\r\n");
+			  if(read_token != NULL){
+				if(!isUnsignedFloat(read_token)){
+	      	    	printf("\n Error: \"%s\" is not a valid value for Spot_GantryAngle in \"%s\"\n\n", read_token, plan_name);
+			    	plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = -1;
+	    	  	}
+			    else plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = atof(read_token);
+			  }
+
+
 			}
 			else if(config->Dynamic_delivery == 1){
 			  printf("\n Error: Spot_Time is expected in \"%s\" for dynamic delivery simulation\n\n", plan_name);
