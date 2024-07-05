@@ -934,6 +934,7 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 	  	}
 		else if(strcmp(read_token, "####X") == 0){
 		  for (k=0; k<plan->fields[l].ControlPoints[j].NbOfScannedSpots; k++){
+			plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = -1;
 			fgets(read, 500, plan_file);
 			read_token = strtok(read, " \t\r\n");
 			if(!isFloat(read_token)){

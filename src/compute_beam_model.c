@@ -502,8 +502,8 @@ void BEV_to_CT_frame(Hadron_buffer *hadron, machine_parameters *mac, field_param
     //---- after that, we express all variables in CT reference frame, which is used in MCsquare
 
     // take gantry angle from spot data for arc simulations or from field for regular simulations
-    double GantryAngle;
-    if(spot->Spot_GantryAngle != -1) GantryAngle = spot->Spot_GantryAngle;
+    double GantryAngle = 0;
+    if(spot->Spot_GantryAngle >= 0.) GantryAngle = spot->Spot_GantryAngle;
     else GantryAngle = field->GantryAngle;
 
     double particle_position[3];
