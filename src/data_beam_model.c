@@ -986,7 +986,7 @@ plan_parameters* read_plan_parameters(char* plan_name, DATA_config *config, mach
 	      	    	printf("\n Error: \"%s\" is not a valid value for Spot_GantryAngle in \"%s\"\n\n", read_token, plan_name);
 			    	plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = -1;
 	    	  	}
-			    else plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = atof(read_token);
+			    else plan->fields[l].ControlPoints[j].spots[k].Spot_GantryAngle = atof(read_token) * M_PI / 180;
 			  }
 
 
